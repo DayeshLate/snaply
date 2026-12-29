@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Users, Folder, Copy, Check, Crown, UserCheck, MessageSquare } from 'lucide-react';
+import { Copy, Check, MessageSquare, ArrowRight } from 'lucide-react';
 import { useToast } from '../../context/ToastContext';
+import { getInitials } from '../../utils/formatters';
 
 export default function GroupCard({ group, currentUserId, onOpenChat }) {
   const navigate = useNavigate();
@@ -18,23 +19,28 @@ export default function GroupCard({ group, currentUserId, onOpenChat }) {
       const inviteUrl = `${window.location.origin}/invite/${group.inviteCode}`;
       navigator.clipboard.writeText(inviteUrl);
       setCopied(true);
-      success('Invite link copied to clipboard!');
+      success('Invite link copied.');
       setTimeout(() => setCopied(false), 2000);
     }
   };
 
   return (
-    <div
+    <article
       onClick={() => navigate(`/groups/${group.id}`)}
-      className="bg-white/90 dark:bg-slate-900/90 backdrop-blur-md rounded-2xl border border-slate-200/80 dark:border-slate-800 hover:border-blue-500 dark:hover:border-cyan-400 hover:shadow-xl hover:-translate-y-1 transition-all duration-300 cursor-pointer overflow-hidden flex flex-col group shadow-sm"
+      className="bg-white dark:bg-[#111827] rounded-lg border border-[#E2E8F0] dark:border-[#1E293B] hover:border-[#0F172A]/30 dark:hover:border-[#F8FAFC]/30 transition-colors cursor-pointer p-5 flex flex-col justify-between gap-6 group"
     >
-      {/* Top Banner */}
-      <div className="h-32 bg-blue-600 relative p-5 flex flex-col justify-between">
-        <div className="flex items-center justify-between">
-          <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-black/40 text-white backdrop-blur-md border border-white/20">
-            {isOwner ? 'Owner' : 'Member'}
-          </span>
-          <div className="flex items-center gap-1.5">
+      <div className="space-y-4">
+        <div className="flex items-start justify-between gap-2">
+          <div className="flex items-center gap-3 min-w-0">
+            <span className="w-10 h-10 rounded-md bg-[#F1F5F9] dark:bg-[#1E293B] border border-[#E2E8F0] dark:border-[#1E293B] text-[#0F172A] dark:text-[#F8FAFC] flex items-center justify-center font-medium text-[12px] shrink-0">
+              {getInitials(group.name)}
+            </span>
+            <span className="text-[11px] font-medium uppercase tracking-[0.06em] text-[#64748B] dark:text-[#64748B]">
+              {isOwner ? 'Owner' : 'Member'}
+            </span>
+          </div>
+
+          <div className="flex items-center gap-1 shrink-0">
             {onOpenChat && (
               <button
                 type="button"
@@ -42,47 +48,43 @@ export default function GroupCard({ group, currentUserId, onOpenChat }) {
                   e.stopPropagation();
                   onOpenChat(group.id);
                 }}
-                title="Open circle chat"
-                className="p-1.5 rounded-xl bg-black/40 hover:bg-black/60 text-white transition-colors cursor-pointer border border-white/20 backdrop-blur-md"
+                title="Open group chat"
+                aria-label={`Open ${group.name} chat`}
+                className="p-1.5 rounded-md text-[#64748B] hover:text-[#0F172A] dark:hover:text-[#F8FAFC] hover:bg-[#F1F5F9] dark:hover:bg-[#1E293B] transition-colors cursor-pointer"
               >
-                <MessageSquare className="w-3.5 h-3.5" />
+                <MessageSquare className="w-4 h-4" strokeWidth={1.6} />
               </button>
             )}
             {group.inviteCode && (
               <button
+                type="button"
                 onClick={handleCopyInvite}
                 title="Copy invite link"
-                className="p-1.5 rounded-xl bg-black/40 hover:bg-black/60 text-white transition-colors cursor-pointer border border-white/20 backdrop-blur-md"
+                aria-label={`Copy ${group.name} invite link`}
+                className="p-1.5 rounded-md text-[#64748B] hover:text-[#0F172A] dark:hover:text-[#F8FAFC] hover:bg-[#F1F5F9] dark:hover:bg-[#1E293B] transition-colors cursor-pointer"
               >
-                {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+                {copied ? <Check className="w-4 h-4 text-emerald-600" /> : <Copy className="w-4 h-4" strokeWidth={1.6} />}
               </button>
             )}
           </div>
         </div>
-        <div className="text-white">
-          <h4 className="text-lg font-black truncate group-hover:text-cyan-200 transition-colors">
+
+        <div>
+          <h4 className="font-display text-xl font-medium tracking-[-0.015em] text-[#0F172A] dark:text-[#F8FAFC] truncate">
             {group.name}
           </h4>
+          <p className="text-[13px] text-[#475569] dark:text-[#94A3B8] line-clamp-2 mt-1 leading-relaxed min-h-[40px]">
+            {group.description || 'Private shared photo archive.'}
+          </p>
         </div>
       </div>
 
-      {/* Body */}
-      <div className="p-5 flex-1 flex flex-col justify-between gap-3">
-        <p className="text-xs text-slate-500 dark:text-slate-400 line-clamp-2 min-h-[32px] leading-relaxed">
-          {group.description || 'Collaborative shared album group.'}
-        </p>
-
-        <div className="flex items-center justify-between pt-3.5 border-t border-slate-100 dark:border-slate-800/80 text-xs font-semibold text-slate-500 dark:text-slate-400">
-          <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-cyan-400 border border-blue-200/50 dark:border-blue-800/40">
-            <Users className="w-3.5 h-3.5" />
-            <span>{memberCount} members</span>
-          </span>
-          <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-purple-50 dark:bg-purple-950/40 text-purple-600 dark:text-purple-400 border border-purple-200/50 dark:border-purple-800/40">
-            <Folder className="w-3.5 h-3.5" />
-            <span>{folderCount} albums</span>
-          </span>
-        </div>
+      <div className="flex items-center justify-between pt-3.5 border-t border-[#E2E8F0] dark:border-[#1E293B] text-[12px]">
+        <span className="font-mono tabular-nums text-[#64748B] dark:text-[#64748B]">
+          {memberCount} {memberCount === 1 ? 'member' : 'members'} · {folderCount} {folderCount === 1 ? 'album' : 'albums'}
+        </span>
+        <ArrowRight className="w-3.5 h-3.5 text-[#64748B] group-hover:text-[#0F172A] dark:group-hover:text-[#F8FAFC] group-hover:translate-x-0.5 transition-all" />
       </div>
-    </div>
+    </article>
   );
 }

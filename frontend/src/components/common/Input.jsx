@@ -1,4 +1,4 @@
-import React, { forwardRef } from 'react';
+import React, { forwardRef, useId } from 'react';
 
 const Input = forwardRef(function Input(
   {
@@ -14,20 +14,25 @@ const Input = forwardRef(function Input(
   },
   ref
 ) {
-  const inputId = id || props.name || Math.random().toString(36).substring(2, 9);
+  const reactId = useId();
+  const inputId = id || props.name || reactId;
 
   return (
-    <div className="w-full flex flex-col gap-1.5">
+    <div className="w-full flex flex-col gap-1.5 text-left">
       {label && (
-        <label htmlFor={inputId} className="text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center justify-between tracking-wide">
+        <label
+          htmlFor={inputId}
+          className="text-xs font-semibold text-[#0F172A] dark:text-[#E2E8F0] flex items-center justify-between"
+        >
           <span>
-            {label} {required && <span className="text-rose-500 font-bold">*</span>}
+            {label}
+            {required && <span className="text-[#DC2626] ml-0.5">*</span>}
           </span>
         </label>
       )}
       <div className="relative flex items-center">
         {Icon && (
-          <div className="absolute left-3.5 text-slate-400 dark:text-slate-500 pointer-events-none transition-colors">
+          <div className="absolute left-3.5 text-[#64748B] dark:text-[#94A3B8] pointer-events-none">
             <Icon className="w-4 h-4" />
           </div>
         )}
@@ -35,14 +40,20 @@ const Input = forwardRef(function Input(
           ref={ref}
           id={inputId}
           type={type}
-          className={`w-full rounded-xl bg-slate-50/70 dark:bg-slate-900/80 text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 text-sm py-2.5 transition-all duration-200 border focus:outline-none focus:bg-white dark:focus:bg-slate-900 focus:ring-3 focus:ring-blue-500/20 focus:border-blue-500 dark:focus:border-blue-400 disabled:bg-slate-100 dark:disabled:bg-slate-800 disabled:cursor-not-allowed ${
+          className={`w-full h-10 rounded-lg bg-white dark:bg-[#0F172A] text-[#0F172A] dark:text-[#F8FAFC] placeholder-[#94A3B8] dark:placeholder-[#64748B] text-sm transition-colors duration-150 border focus:outline-none focus:border-[#1D72C8] focus:ring-2 focus:ring-[#1D72C8]/15 dark:focus:border-[#38BDF8] dark:focus:ring-[#38BDF8]/15 disabled:bg-[#F1F5F9] dark:disabled:bg-[#1E293B] disabled:cursor-not-allowed ${
             Icon ? 'pl-10 pr-3.5' : 'px-3.5'
-          } ${error ? 'border-rose-500 focus:border-rose-500 focus:ring-rose-500/20' : 'border-slate-200 dark:border-slate-700/80 hover:border-slate-300 dark:hover:border-slate-600'} ${className}`}
+          } ${
+            error
+              ? 'border-[#DC2626] focus:border-[#DC2626] focus:ring-[#DC2626]/15'
+              : 'border-[#CBD5E1] dark:border-[#334155] hover:border-[#94A3B8] dark:hover:border-[#475569]'
+          } ${className}`}
           {...props}
         />
       </div>
-      {error && <p className="text-xs font-medium text-rose-500 mt-0.5">{error}</p>}
-      {!error && helperText && <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{helperText}</p>}
+      {error && <p className="text-xs text-[#DC2626] dark:text-[#FCA5A5]">{error}</p>}
+      {!error && helperText && (
+        <p className="text-xs text-[#64748B] dark:text-[#94A3B8]">{helperText}</p>
+      )}
     </div>
   );
 });

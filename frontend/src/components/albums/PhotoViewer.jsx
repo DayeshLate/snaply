@@ -26,8 +26,9 @@ function isVideoPhoto(photo) {
 
 function resolveStreamUrl(photo) {
   if (!photo) return '';
-  if (photo.id) {
-    return mediaService.getStreamUrl(photo.id);
+  const mediaId = photo.id ?? photo.mediaId;
+  if (mediaId != null) {
+    return mediaService.getStreamUrl(mediaId);
   }
   return photo.fileUrl || '';
 }
@@ -197,30 +198,30 @@ export default function PhotoViewer({
       {/* Bottom Info Bar */}
       <div className="absolute bottom-6 left-1/2 -translate-x-1/2 bg-slate-900/85 backdrop-blur-xl text-white px-6 py-3 rounded-full text-xs flex items-center gap-5 z-20 border border-white/15 shadow-2xl font-medium">
         {photo.uploadedByName && (
-          <div className="flex items-center gap-2 text-slate-300">
-            <User className="w-4 h-4 text-cyan-400" />
+          <div className="flex items-center gap-2 text-white/75">
+            <User className="w-3.5 h-3.5 text-white/50" />
             <span>{isUploader ? 'Uploaded by You' : photo.uploadedByName}</span>
           </div>
         )}
         {photo.folderName && (
-          <div className="flex items-center gap-2 text-slate-300">
-            <FolderOpen className="w-4 h-4 text-blue-400" />
+          <div className="flex items-center gap-2 text-white/75">
+            <FolderOpen className="w-3.5 h-3.5 text-white/50" />
             <span>{photo.folderName}</span>
           </div>
         )}
         {photo.createdAt && (
-          <div className="flex items-center gap-2 text-slate-300">
-            <Calendar className="w-4 h-4 text-indigo-400" />
+          <div className="flex items-center gap-2 text-white/75">
+            <Calendar className="w-3.5 h-3.5 text-white/50" />
             <span>{formatDateTime(photo.createdAt)}</span>
           </div>
         )}
         {photo.fileSize && (
-          <div className="flex items-center gap-2 text-slate-300">
-            <HardDrive className="w-4 h-4 text-emerald-400" />
+          <div className="flex items-center gap-2 text-white/75">
+            <HardDrive className="w-3.5 h-3.5 text-white/50" />
             <span>{formatFileSize(photo.fileSize)}</span>
           </div>
         )}
-        <span className="uppercase text-[10px] bg-white/20 px-2.5 py-0.5 rounded-full font-bold">
+        <span className="uppercase text-[11px] font-mono text-white/60 tracking-wide">
           {photo.mimeType ? photo.mimeType.split('/')[1] || photo.mimeType : isVideo ? 'MP4' : 'IMAGE'}
         </span>
       </div>

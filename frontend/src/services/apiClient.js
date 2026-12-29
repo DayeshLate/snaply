@@ -1,6 +1,12 @@
 import axios from 'axios';
 
-const baseURL = import.meta.env.VITE_API_BASE_URL || '';
+const rawBaseURL = import.meta.env.VITE_API_BASE_URL || '';
+const baseURL =
+  typeof window !== 'undefined' &&
+  /^https?:\/\/(localhost|127\.0\.0\.1):8080\/?$/i.test(rawBaseURL) &&
+  window.location.port !== '8080'
+    ? ''
+    : rawBaseURL;
 
 export const apiClient = axios.create({
   baseURL,

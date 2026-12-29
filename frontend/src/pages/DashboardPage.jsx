@@ -8,6 +8,7 @@ import { joinRequestService } from '../services/joinRequestService';
 import { messageService } from '../services/messageService';
 
 import HomeHeroSection from '../components/dashboard/HomeHeroSection';
+import PhotoSearch from '../components/dashboard/PhotoSearch';
 import GroupCarousel3D from '../components/3d/GroupCarousel3D';
 import JoinRequestsSection from '../components/dashboard/JoinRequestsSection';
 import CuratedAlbumsSection from '../components/dashboard/CuratedAlbumsSection';
@@ -223,7 +224,6 @@ export default function DashboardPage() {
 
       {/* SECTION 01 — HOME HERO */}
       <HomeHeroSection
-        user={user}
         groupCount={groups.length}
         photoCount={allMedia.length}
         pendingRequestCount={joinRequests.length}
@@ -231,6 +231,13 @@ export default function DashboardPage() {
         onCreateGroup={() => outletContext?.onCreateGroup()}
         onJoinWithCode={() => outletContext?.onJoinWithCode()}
         scrollerRef={scrollerRef}
+      />
+
+      {/* PHOTO SEARCH (connected to backend /api/media/search) */}
+      <PhotoSearch
+        allMedia={allMedia}
+        groups={groups}
+        onSelectPhoto={(photo, idx, list) => handleOpenPhotoViewer(photo, idx, list)}
       />
 
       {/* SECTION 02 — YOUR GROUPS (3D SNAP CAROUSEL) */}
@@ -269,6 +276,18 @@ export default function DashboardPage() {
         onClose={() => setViewerOpen(false)}
         photos={viewerPhotos}
         currentIndex={viewerIndex}
+        onNavigate={setViewerIndex}
+        onDownload={(photo) => {
+          const mediaId = photo?.id ?? photo?.mediaId;
+          if (!mediaId) return;
+          const link = document.createElement('a');
+          link.href = mediaService.getDownloadUrl(mediaId);
+          link.download = photo.fileName || 'photo';
+          link.target = '_blank';
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+        }}
       />
     </div>
   );

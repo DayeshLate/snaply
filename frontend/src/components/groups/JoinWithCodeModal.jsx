@@ -42,13 +42,17 @@ export default function JoinWithCodeModal({ isOpen, onClose, onSuccess }) {
     try {
       await groupService.requestToJoin(cleanCode);
       setSubmitted(true);
-      success('Join request submitted! The group owner will review it.');
+      success('Join request submitted. The group owner will review it.');
       if (onSuccess) onSuccess();
       setTimeout(() => {
         handleClose();
       }, 1500);
     } catch (err) {
-      const msg = err.response?.data?.message || err.response?.data || err.message || 'Invalid or expired invite code';
+      const msg =
+        err.response?.data?.message ||
+        err.response?.data ||
+        err.message ||
+        'Invalid or expired invite code';
       setError(typeof msg === 'string' ? msg : 'Invalid or expired invite code');
       showError(typeof msg === 'string' ? msg : 'Invalid or expired invite code');
     } finally {
@@ -60,54 +64,54 @@ export default function JoinWithCodeModal({ isOpen, onClose, onSuccess }) {
     <Modal
       isOpen={isOpen}
       onClose={handleClose}
-      title="Join Circle with Code"
-      description="Enter the code provided by the circle owner to request access."
+      title="Join with invite code"
+      description="Enter the code shared by the group owner to request access."
     >
       {submitted ? (
-        <div className="py-6 text-center space-y-3">
-          <div className="w-12 h-12 rounded-full bg-[#2DD4BF]/10 border border-[#2DD4BF]/20 flex items-center justify-center mx-auto text-[#2DD4BF]">
-            <CheckCircle2 className="w-6 h-6" />
-          </div>
-          <h4 className="text-sm font-semibold text-white">Request Sent</h4>
-          <p className="text-xs text-white/60 max-w-xs mx-auto">
-            Your request to join the circle has been submitted. You will gain access once an owner or admin approves it.
+        <div className="py-6 text-center space-y-2.5">
+          <CheckCircle2 className="w-8 h-8 text-emerald-600 dark:text-emerald-400 mx-auto" strokeWidth={1.6} />
+          <h4 className="font-display text-lg font-medium text-[#0F172A] dark:text-[#F8FAFC]">
+            Request sent
+          </h4>
+          <p className="text-[13px] text-[#475569] dark:text-[#94A3B8] max-w-xs mx-auto">
+            You will gain access once an owner or admin approves your request.
           </p>
         </div>
       ) : (
         <form onSubmit={handleSubmit} className="space-y-5">
-          <div className="space-y-2">
-            <label className="text-xs font-mono uppercase tracking-[0.16em] text-white/50 block">
+          <div className="space-y-1.5">
+            <label className="text-[12px] font-medium uppercase tracking-[0.06em] text-[#64748B] dark:text-[#64748B] block">
               Invite Code
             </label>
             <div className="relative">
-              <span className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-white/40">
+              <span className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#64748B]">
                 <KeyRound className="w-4 h-4" />
               </span>
               <input
                 type="text"
                 autoFocus
-                placeholder="e.g. 7a9b2c4d1e or invite link"
+                placeholder="e.g. SNAP-94K2A8 or invite link"
                 value={inviteCode}
                 onChange={(e) => {
                   setInviteCode(sanitizeCode(e.target.value));
                   if (error) setError('');
                 }}
                 maxLength={60}
-                className="w-full pl-10 pr-4 py-3 rounded-xl border border-white/[0.12] bg-[#0B0C12] text-white font-mono tracking-wider text-sm focus:outline-none focus:border-[#5B5BF0] focus:ring-2 focus:ring-[#5B5BF0]/20 transition-all placeholder:text-white/20 placeholder:tracking-normal placeholder:font-sans"
+                className="w-full pl-9 pr-3.5 py-2.5 rounded-md border border-[#E2E8F0] dark:border-[#1E293B] bg-[#F8FAFC] dark:bg-[#0B1120] text-[#0F172A] dark:text-[#F8FAFC] font-mono tracking-wider text-[14px] focus:outline-none focus:border-[#0F172A] dark:focus:border-[#F8FAFC] transition-colors placeholder:text-[#64748B] placeholder:tracking-normal placeholder:font-sans"
               />
             </div>
             {error && (
-              <p className="text-xs text-rose-400 mt-1 font-medium">{error}</p>
+              <p className="text-[12px] text-rose-600 dark:text-rose-400 mt-1">{error}</p>
             )}
           </div>
 
-          <div className="flex items-center justify-end gap-3 pt-4 border-t border-white/[0.08]">
+          <div className="flex items-center justify-end gap-2.5 pt-4 border-t border-[#E2E8F0] dark:border-[#1E293B]">
             <Button variant="outline" onClick={handleClose} disabled={loading} type="button">
               Cancel
             </Button>
             <Button variant="primary" type="submit" loading={loading} disabled={!inviteCode.trim() || loading}>
-              <span>Submit Request</span>
-              <ArrowRight className="w-4 h-4 ml-1.5" />
+              <span>Submit request</span>
+              <ArrowRight className="w-3.5 h-3.5 ml-1" />
             </Button>
           </div>
         </form>
@@ -115,4 +119,3 @@ export default function JoinWithCodeModal({ isOpen, onClose, onSuccess }) {
     </Modal>
   );
 }
-

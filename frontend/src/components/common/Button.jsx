@@ -14,27 +14,31 @@ export default function Button({
   ...props
 }) {
   const baseStyles =
-    'inline-flex items-center justify-center font-semibold rounded-xl transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none select-none cursor-pointer active:scale-[0.98]';
+    'inline-flex items-center justify-center font-semibold rounded-lg transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D72C8] disabled:opacity-45 disabled:cursor-not-allowed select-none cursor-pointer whitespace-nowrap shrink-0';
 
   const variants = {
     primary:
-      'bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white shadow-sm hover:shadow focus:ring-blue-500 border border-blue-600',
+      'bg-[#1D72C8] text-white hover:bg-[#155BA3] dark:bg-[#0284C7] dark:hover:bg-[#0EA5E9] shadow-[0_1px_2px_rgba(15,23,42,0.12)] border border-transparent',
+    dark:
+      'bg-[#0F172A] text-white hover:bg-[#1E293B] dark:bg-[#F8FAFC] dark:text-[#0F172A] dark:hover:bg-[#E2E8F0] border border-transparent',
     secondary:
-      'bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 hover:bg-blue-100 dark:hover:bg-blue-900/60 focus:ring-blue-500 border border-blue-200/80 dark:border-blue-800/60 shadow-xs',
+      'bg-[#F1F5F9] text-[#0F172A] hover:bg-[#E2E8F0] dark:bg-[#1E293B] dark:text-[#F8FAFC] dark:hover:bg-[#334155] border border-[#E2E8F0] dark:border-[#334155]',
     outline:
-      'bg-white/90 dark:bg-slate-900/90 text-slate-800 dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-800/90 focus:ring-blue-500 border border-slate-200 dark:border-slate-700/80 shadow-xs hover:border-slate-300 dark:hover:border-slate-600',
+      'bg-white dark:bg-[#111827] text-[#0F172A] dark:text-[#F8FAFC] hover:bg-[#F8FAFC] dark:hover:bg-[#1E293B] border border-[#CBD5E1] dark:border-[#334155] shadow-[0_1px_2px_rgba(15,23,42,0.03)]',
+    accent:
+      'bg-[#0284C7] text-white hover:bg-[#0369A1] border border-transparent',
     danger:
-      'bg-red-600 hover:bg-red-700 active:bg-red-800 text-white shadow-sm hover:shadow focus:ring-red-500 border border-red-600',
+      'bg-[#DC2626] text-white hover:bg-[#B91C1C] border border-transparent',
     ghost:
-      'bg-transparent text-slate-600 dark:text-slate-300 hover:bg-slate-100/80 dark:hover:bg-slate-800/70 hover:text-slate-900 dark:hover:text-white focus:ring-slate-400 border border-transparent',
+      'bg-transparent text-[#475569] dark:text-[#CBD5E1] hover:bg-[#F1F5F9] dark:hover:bg-[#1E293B] hover:text-[#0F172A] dark:hover:text-[#F8FAFC] border border-transparent',
     gradient:
-      'bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white shadow-sm hover:shadow focus:ring-indigo-500 border border-indigo-600',
+      'bg-[#1D72C8] text-white hover:bg-[#155BA3] shadow-[0_1px_2px_rgba(15,23,42,0.12)] border border-transparent',
   };
 
   const sizes = {
-    sm: 'text-xs px-3 py-1.5 gap-1.5 rounded-lg',
-    md: 'text-sm px-4 py-2.5 gap-2',
-    lg: 'text-base px-6 py-3 gap-2.5 rounded-2xl',
+    sm: 'text-xs px-3 py-1.5 gap-1.5 h-8',
+    md: 'text-sm px-4 py-2 gap-2 h-10',
+    lg: 'text-sm px-6 py-2.5 gap-2 h-11',
   };
 
   return (
@@ -52,7 +56,7 @@ export default function Button({
         </>
       ) : (
         <>
-          {Icon && <Icon className="w-4 h-4 shrink-0 transition-transform group-hover:scale-110" />}
+          {Icon && <Icon className="w-4 h-4 shrink-0" />}
           {children}
         </>
       )}

@@ -9,7 +9,7 @@ import {
   FolderLock,
   Download,
 } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence } from 'motion/react';
 import { GALLERY_PHOTOS } from './landingData';
 
 export default function InteractiveGallery() {

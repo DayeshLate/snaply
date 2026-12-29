@@ -13,8 +13,9 @@ function isVideoPhoto(photo) {
 
 function resolveStreamUrl(photo) {
   if (!photo) return '';
-  if (photo.id) {
-    return mediaService.getStreamUrl(photo.id);
+  const mediaId = photo.id ?? photo.mediaId;
+  if (mediaId != null) {
+    return mediaService.getStreamUrl(mediaId);
   }
   return photo.fileUrl || '';
 }

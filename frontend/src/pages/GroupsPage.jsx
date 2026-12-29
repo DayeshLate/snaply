@@ -43,34 +43,30 @@ export default function GroupsPage() {
   );
 
   return (
-    <div className="space-y-8">
-      {/* Top Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div className="space-y-8 pb-12">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#E2E8F0] dark:border-[#1E293B] pb-6">
         <div>
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm">
-              <Users className="w-5 h-5" />
-            </div>
-            <div>
-              <h1 className="text-3xl font-black text-slate-900 dark:text-white tracking-tight">
-                Group Workspaces
-              </h1>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 font-medium">
-                Spaces where your circles collaborate on photos and albums
-              </p>
-            </div>
-          </div>
+          <p className="text-[12px] font-medium uppercase tracking-[0.08em] text-[#64748B] dark:text-[#64748B]">
+            Directory
+          </p>
+          <h1 className="font-display text-3xl sm:text-4xl font-medium tracking-[-0.025em] text-[#0F172A] dark:text-[#F8FAFC] mt-1">
+            Groups
+          </h1>
+          <p className="text-[14px] text-[#475569] dark:text-[#94A3B8] mt-1.5">
+            Private spaces where your circles organize albums and share original media.
+          </p>
         </div>
 
         <Button icon={Plus} onClick={() => setCreateModalOpen(true)} variant="primary">
-          Create Group
+          New group
         </Button>
       </div>
 
-      {/* Filter / Search Bar */}
-      <div className="max-w-md">
+      {/* Search */}
+      <div className="max-w-sm">
         <Input
-          placeholder="Search groups by name or description..."
+          placeholder="Search groups..."
           icon={Search}
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
@@ -79,11 +75,10 @@ export default function GroupsPage() {
 
       {/* Content */}
       {loading ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-          <Skeleton className="h-52 w-full" />
-          <Skeleton className="h-52 w-full" />
-          <Skeleton className="h-52 w-full" />
-          <Skeleton className="h-52 w-full" />
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          <Skeleton className="h-48 w-full rounded-lg" />
+          <Skeleton className="h-48 w-full rounded-lg" />
+          <Skeleton className="h-48 w-full rounded-lg" />
         </div>
       ) : error ? (
         <ErrorState message={error} onRetry={loadGroups} />
@@ -96,11 +91,11 @@ export default function GroupsPage() {
               ? 'Try adjusting your search criteria.'
               : 'Create your first group to start inviting members and sharing albums.'
           }
-          actionText={!searchQuery ? 'Create Group' : undefined}
+          actionText={!searchQuery ? 'Create group' : undefined}
           onAction={!searchQuery ? () => setCreateModalOpen(true) : undefined}
         />
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
           {filteredGroups.map((group) => (
             <GroupCard
               key={group.id}
@@ -112,7 +107,6 @@ export default function GroupsPage() {
         </div>
       )}
 
-      {/* Create Modal */}
       <GroupFormModal
         isOpen={createModalOpen}
         onClose={() => setCreateModalOpen(false)}

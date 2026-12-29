@@ -1,10 +1,12 @@
 import React, { useState } from 'react';
 import { useNavigate, useSearchParams, Link } from 'react-router-dom';
-import { Camera, Mail, Lock, User, ArrowRight, CheckCircle2, AlertCircle } from 'lucide-react';
+import { Mail, Lock, User, ArrowRight, CheckCircle2, AlertCircle } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import Input from '../components/common/Input';
 import Button from '../components/common/Button';
+import SnaplyLogo from '../components/common/SnaplyLogo';
+import { HERO_PHOTOS } from '../components/landing/landingData';
 
 export default function LoginPage() {
   const [searchParams] = useSearchParams();
@@ -36,31 +38,31 @@ export default function LoginPage() {
     try {
       if (activeTab === 'login') {
         await login(email.trim(), password);
-        success('Welcome back to Snaply!');
+        success('Welcome back to Snaply.');
         navigate('/dashboard');
       } else {
         if (!name.trim()) {
-          setError('Please provide your name.');
+          setError('Please enter your full name.');
           setLoading(false);
           return;
         }
         await register(name.trim(), email.trim(), password);
-        success('Registration successful! Please check your email to verify your account.');
+        success('Account created. Sign in below to continue.');
         setActiveTab('login');
       }
     } catch (err) {
-      setError(err.message || 'Authentication failed. Please verify your credentials.');
+      setError(err.message || 'Authentication failed. Please check your credentials.');
     } finally {
       setLoading(false);
     }
   };
 
-  const handleDevLogin = async (emailToUse = 'dayeshlaptop@gmail.com', nameToUse = 'dayesh') => {
+  const handleDevLogin = async (emailToUse, nameToUse) => {
     setDevLoading(true);
     setError('');
     try {
       await devLogin(emailToUse, nameToUse);
-      success(`Signed in as ${emailToUse}!`);
+      success(`Signed in as ${emailToUse}.`);
       navigate('/dashboard');
     } catch (err) {
       showError(err.message || 'Failed to sign in.');
@@ -70,51 +72,49 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-[#0B1728] flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8 relative overflow-hidden transition-colors">
-      <div className="sm:mx-auto sm:w-full sm:max-w-md text-center relative z-10">
-        <Link to="/" className="inline-flex items-center gap-3.5 group mb-4">
-          <div className="w-16 h-16 flex items-center justify-center shrink-0 transition-transform group-hover:scale-105">
-            <img
-              src="/snaply-cloud-mark.png"
-              alt="Snaply"
-              className="w-full h-full object-contain drop-shadow-sm"
-              loading="eager"
-            />
-          </div>
-          <span className="text-3xl font-black tracking-tight text-slate-900 dark:text-white">
-            Snaply
-          </span>
-        </Link>
-        <h2 className="text-2xl font-black tracking-tight text-slate-900 dark:text-white">
-          {activeTab === 'login' ? 'Sign in to your account' : 'Create your Snaply account'}
-        </h2>
-        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400 font-medium">
-          Collaborative photo album and group sharing platform
-        </p>
-      </div>
+    <div
+      style={{ colorScheme: 'light' }}
+      className="min-h-screen grid grid-cols-1 lg:grid-cols-12 bg-white text-[#0F172A]"
+    >
+      {/* Left: Crisp Light Authentication Form */}
+      <div className="lg:col-span-6 flex flex-col justify-between px-6 sm:px-12 lg:px-16 py-9">
+        <div>
+          <Link to="/" className="inline-flex">
+            <SnaplyLogo size="sm" forceLight />
+          </Link>
+        </div>
 
-      <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md relative z-10">
-        <div className="bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl py-8 px-6 sm:px-10 shadow-2xl rounded-3xl border border-slate-200/80 dark:border-slate-800">
-          {/* Verification Notice */}
+        <div className="w-full max-w-sm mx-auto py-10 space-y-6">
+          <div className="space-y-1.5">
+            <h1 className="text-[28px] font-extrabold tracking-[-0.03em] text-[#0F172A]">
+              {activeTab === 'login' ? 'Sign in to Snaply' : 'Create your account'}
+            </h1>
+            <p className="text-sm text-[#475569]">
+              {activeTab === 'login'
+                ? 'Access your private groups and shared photo albums.'
+                : 'Start collecting full-resolution group photos in seconds.'}
+            </p>
+          </div>
+
           {isVerified && (
-            <div className="mb-6 p-3.5 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-xs text-emerald-700 dark:text-emerald-300 flex items-center gap-2 font-medium">
-              <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-500" />
-              <span>Email verified successfully! You can now sign in below.</span>
+            <div className="p-3 rounded-lg bg-[#ECFDF5] border border-[#A7F3D0] text-xs text-[#065F46] flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4 shrink-0" />
+              <span>Email verified. You can sign in below.</span>
             </div>
           )}
 
-          {/* Tab Switcher Pills */}
-          <div className="flex p-1 bg-slate-100 dark:bg-slate-800/80 rounded-2xl mb-6">
+          {/* Segmented Mode Selector */}
+          <div className="flex p-1 rounded-lg bg-[#F1F5F9] border border-[#E2E8F0]">
             <button
               type="button"
               onClick={() => {
                 setActiveTab('login');
                 setError('');
               }}
-              className={`flex-1 py-2 text-xs font-bold rounded-xl transition-all cursor-pointer ${
+              className={`flex-1 h-8 text-xs font-semibold rounded-md transition-all cursor-pointer ${
                 activeTab === 'login'
-                  ? 'bg-blue-600 text-white shadow-sm'
-                  : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                  ? 'bg-white text-[#0F172A] shadow-[0_1px_2px_rgba(15,23,42,0.08)]'
+                  : 'text-[#64748B] hover:text-[#0F172A]'
               }`}
             >
               Sign In
@@ -125,55 +125,56 @@ export default function LoginPage() {
                 setActiveTab('register');
                 setError('');
               }}
-              className={`flex-1 py-2 text-xs font-bold rounded-xl transition-all cursor-pointer ${
+              className={`flex-1 h-8 text-xs font-semibold rounded-md transition-all cursor-pointer ${
                 activeTab === 'register'
-                  ? 'bg-blue-600 text-white shadow-sm'
-                  : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                  ? 'bg-white text-[#0F172A] shadow-[0_1px_2px_rgba(15,23,42,0.08)]'
+                  : 'text-[#64748B] hover:text-[#0F172A]'
               }`}
             >
-              Register
+              Create Account
             </button>
           </div>
 
-          {/* Error Message */}
           {error && (
-            <div className="mb-4 p-3.5 rounded-2xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900 text-xs text-rose-600 dark:text-rose-400 flex items-center gap-2 font-medium">
+            <div className="p-3 rounded-lg bg-[#FEF2F2] border border-[#FECACA] text-xs text-[#991B1B] flex items-center gap-2">
               <AlertCircle className="w-4 h-4 shrink-0" />
               <span>{error}</span>
             </div>
           )}
 
-          {/* Form */}
           <form onSubmit={handleEmailSubmit} className="space-y-4">
             {activeTab === 'register' && (
               <Input
-                label="Full Name"
+                label="Full name"
                 placeholder="Jane Doe"
                 icon={User}
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 required
+                className="!bg-white !text-[#0F172A] !border-[#CBD5E1]"
               />
             )}
 
             <Input
-              label="Email Address"
+              label="Email address"
               type="email"
               placeholder="name@example.com"
               icon={Mail}
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
+              className="!bg-white !text-[#0F172A] !border-[#CBD5E1]"
             />
 
             <Input
               label="Password"
               type="password"
-              placeholder="••••••••"
+              placeholder="Enter password"
               icon={Lock}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
+              className="!bg-white !text-[#0F172A] !border-[#CBD5E1]"
             />
 
             <Button
@@ -184,41 +185,65 @@ export default function LoginPage() {
               variant="primary"
               size="lg"
             >
-              {activeTab === 'login' ? 'Sign In' : 'Create Account'}
+              {activeTab === 'login' ? 'Continue' : 'Create Account'}
             </Button>
           </form>
 
-          {/* Divider */}
-          <div className="relative my-6">
-            <div className="absolute inset-0 flex items-center">
-              <div className="w-full border-t border-slate-200 dark:border-slate-800" />
-            </div>
-            <div className="relative flex justify-center text-[10px] uppercase font-bold tracking-wider">
-              <span className="bg-white dark:bg-slate-900 px-3 text-slate-400">Quick Dev Accounts</span>
-            </div>
-          </div>
-
-          <div className="space-y-2.5">
-            <Button
-              variant="outline"
-              className="w-full justify-between text-xs py-2.5"
-              onClick={() => handleDevLogin('dayeshlaptop@gmail.com', 'dayesh')}
-              loading={devLoading}
+          {/* Quick Local Preview Accounts */}
+          <div className="pt-5 border-t border-[#E2E8F0] space-y-2.5">
+            <p className="text-xs font-medium text-[#64748B]">
+              Quick preview accounts
+            </p>
+            <button
+              type="button"
+              onClick={() => handleDevLogin('dayeshlaptop@gmail.com', 'Dayesh')}
+              disabled={devLoading}
+              className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] hover:bg-[#EFF6FF] hover:border-[#BFDBFE] text-xs transition-colors cursor-pointer disabled:opacity-50"
             >
-              <span className="font-bold text-slate-900 dark:text-white">dayeshlaptop@gmail.com</span>
-              <span className="text-[10px] bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-cyan-400 border border-blue-200/50 dark:border-blue-800/40 px-2 py-0.5 rounded-full font-bold">4 Groups</span>
-            </Button>
-
-            <Button
-              variant="outline"
-              className="w-full justify-between text-xs py-2.5"
-              onClick={() => handleDevLogin('rob857210@gmail.com', 'rob')}
-              loading={devLoading}
+              <span className="font-semibold text-[#0F172A] truncate">
+                dayeshlaptop@gmail.com
+              </span>
+              <span className="text-[#1D72C8] font-semibold shrink-0 ml-2">
+                Sign in →
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={() => handleDevLogin('rob857210@gmail.com', 'Rob')}
+              disabled={devLoading}
+              className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] hover:bg-[#EFF6FF] hover:border-[#BFDBFE] text-xs transition-colors cursor-pointer disabled:opacity-50"
             >
-              <span className="font-bold text-slate-900 dark:text-white">rob857210@gmail.com</span>
-              <span className="text-[10px] bg-purple-50 dark:bg-purple-950/60 text-purple-600 dark:text-purple-400 border border-purple-200/50 dark:border-purple-800/40 px-2 py-0.5 rounded-full font-bold">2 Groups</span>
-            </Button>
+              <span className="font-semibold text-[#0F172A] truncate">
+                rob857210@gmail.com
+              </span>
+              <span className="text-[#1D72C8] font-semibold shrink-0 ml-2">
+                Sign in →
+              </span>
+            </button>
           </div>
+        </div>
+
+        <p className="text-xs text-[#64748B]">
+          Invite-only private photo library · No ads or tracking
+        </p>
+      </div>
+
+      {/* Right: Product Context Photography Panel */}
+      <div className="hidden lg:flex lg:col-span-6 relative overflow-hidden bg-[#0F172A] items-end p-10">
+        <img
+          src={HERO_PHOTOS.alpine.url}
+          alt={HERO_PHOTOS.alpine.title}
+          className="absolute inset-0 w-full h-full object-cover"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#0F172A]/85 via-[#0F172A]/25 to-[#0F172A]/10" />
+        <div className="relative z-10 max-w-md w-full rounded-2xl bg-white/95 backdrop-blur-md p-6 border border-white/60 shadow-xl space-y-3">
+          <SnaplyLogo size="xs" forceLight showBadge badgeText="Original Quality" />
+          <p className="text-[18px] font-bold text-[#0F172A] leading-snug tracking-[-0.02em]">
+            Every photo stays sharp from camera roll to group archive.
+          </p>
+          <p className="text-[12.5px] font-mono text-[#475569]">
+            {HERO_PHOTOS.alpine.album} · 5472 × 3648 · 11.8 MB
+          </p>
         </div>
       </div>
     </div>

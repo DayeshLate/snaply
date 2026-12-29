@@ -22,7 +22,7 @@ export const authService = {
 
   async devLogin({ email = 'demo@snaply.com', name = 'Demo User' } = {}) {
     disableDemoMode();
-    const response = await apiClient.post('/api/auth/dev-login', null, {
+    const response = await apiClient.post('/api/auth/dev-login', {}, {
       params: { email, name },
     });
     return response.data;

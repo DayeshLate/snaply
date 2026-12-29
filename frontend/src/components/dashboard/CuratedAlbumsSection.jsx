@@ -1,5 +1,5 @@
 import React from 'react';
-import { FolderLock, Plus, ArrowRight } from 'lucide-react';
+import { FolderLock, ArrowRight } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import FolderCard3D from '../3d/FolderCard3D';
 
@@ -20,43 +20,40 @@ export default function CuratedAlbumsSection({
 
   return (
     <section className="space-y-4">
-      {/* Section Header */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <span className="text-xs font-mono uppercase tracking-[0.16em] text-white/50">
-            Vaults
-          </span>
-          <span className="w-1.5 h-1.5 rounded-full bg-white/40" />
-          <span className="text-xs font-mono text-white/40 num-tabular">
-            ({albums.length} albums)
+      <div className="flex items-end justify-between border-b border-[#E2E8F0] dark:border-[#1E293B] pb-3">
+        <div className="flex items-baseline gap-2.5">
+          <h2 className="font-display text-2xl font-medium tracking-[-0.02em] text-[#0F172A] dark:text-[#F8FAFC]">
+            Albums
+          </h2>
+          <span className="text-[12px] font-mono tabular-nums text-[#64748B] dark:text-[#64748B]">
+            {albums.length}
           </span>
         </div>
 
-        <div className="flex items-center gap-2">
-          <Link
-            to="/albums"
-            className="text-xs text-white/60 hover:text-white flex items-center gap-1 transition-colors"
-          >
-            <span>View all</span>
-            <ArrowRight className="w-3.5 h-3.5" />
-          </Link>
-        </div>
+        <Link
+          to="/albums"
+          className="text-[13px] text-[#475569] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-[#F8FAFC] flex items-center gap-1 transition-colors"
+        >
+          <span>View all</span>
+          <ArrowRight className="w-3.5 h-3.5" />
+        </Link>
       </div>
 
-      {/* Grid of 3D Folder Cards */}
       {albums.length === 0 ? (
-        <div className="p-10 rounded-2xl border border-white/[0.08] bg-[#12141C] text-center space-y-3">
-          <FolderLock className="w-8 h-8 text-white/30 mx-auto" />
-          <p className="text-sm font-medium text-white/70">No albums created yet</p>
+        <div className="p-10 rounded-lg border border-dashed border-[#E2E8F0] dark:border-[#1E293B] bg-[#F1F5F9]/40 dark:bg-[#111827]/50 text-center space-y-3">
+          <FolderLock className="w-6 h-6 text-[#64748B] dark:text-[#64748B] mx-auto" strokeWidth={1.5} />
+          <p className="text-[14px] font-medium text-[#0F172A] dark:text-[#F8FAFC]">
+            No albums yet
+          </p>
           <button
             onClick={onCreateAlbum}
-            className="px-4 py-2 rounded-[10px] bg-[#5B5BF0] hover:bg-[#4E4ED9] text-white text-xs font-medium cursor-pointer"
+            className="px-4 py-2 rounded-md bg-[#0F172A] dark:bg-[#F8FAFC] text-[#F8FAFC] dark:text-[#0F172A] text-[13px] font-medium cursor-pointer hover:opacity-90 transition-opacity"
           >
             Create first album
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
           {albums.slice(0, 6).map((album) => (
             <FolderCard3D
               key={album.id}
@@ -69,4 +66,3 @@ export default function CuratedAlbumsSection({
     </section>
   );
 }
-

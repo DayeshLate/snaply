@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Crown, Shield, User, Edit3, Trash2, UserPlus } from 'lucide-react';
+import { Trash2, UserPlus } from 'lucide-react';
 import { ROLES, ROLE_LABELS } from '../../constants/theme';
 import { getInitials, formatDate } from '../../utils/formatters';
 import ConfirmDialog from '../common/ConfirmDialog';
@@ -38,7 +38,7 @@ export default function MemberList({
     setLoading(true);
     try {
       await groupService.removeMember(groupId, selectedMember.id);
-      success('Member removed successfully');
+      success('Member removed');
       setConfirmOpen(false);
       setSelectedMember(null);
       if (onMembersChanged) onMembersChanged();
@@ -50,24 +50,31 @@ export default function MemberList({
   };
 
   return (
-    <div className="rounded-2xl border border-white/[0.08] bg-[#12141C] overflow-hidden">
-      <div className="p-5 border-b border-white/[0.08] flex items-center justify-between gap-4 flex-wrap">
+    <div className="rounded-lg border border-[#E2E8F0] dark:border-[#1E293B] bg-white dark:bg-[#111827] overflow-hidden">
+      <div className="px-5 py-4 border-b border-[#E2E8F0] dark:border-[#1E293B] flex items-center justify-between gap-4 flex-wrap">
         <div>
-          <h4 className="text-sm font-semibold text-white">Circle Members ({members.length})</h4>
-          <p className="text-xs text-white/50 mt-0.5">Manage member access and workspace roles</p>
+          <h4 className="font-display text-lg font-medium text-[#0F172A] dark:text-[#F8FAFC]">
+            Members
+            <span className="font-mono text-[12px] tabular-nums text-[#64748B] dark:text-[#64748B] ml-2">
+              {members.length}
+            </span>
+          </h4>
+          <p className="text-[12.5px] text-[#64748B] dark:text-[#64748B] mt-0.5">
+            Manage access and roles for this group.
+          </p>
         </div>
         {isOwnerOrAdmin && (
           <button
             onClick={() => setAddMemberOpen(true)}
-            className="px-3.5 py-1.5 rounded-[10px] bg-[#5B5BF0] hover:bg-[#4E4ED9] text-white text-xs font-medium transition-colors flex items-center gap-1.5 cursor-pointer shadow-xs"
+            className="px-3.5 py-1.5 rounded-md bg-[#0F172A] dark:bg-[#F8FAFC] hover:opacity-90 text-[#F8FAFC] dark:text-[#0F172A] text-[12.5px] font-medium transition-opacity flex items-center gap-1.5 cursor-pointer"
           >
             <UserPlus className="w-3.5 h-3.5" />
-            <span>Add Member</span>
+            <span>Add member</span>
           </button>
         )}
       </div>
 
-      <div className="divide-y divide-white/[0.06]">
+      <div className="divide-y divide-[#E2E8F0] dark:divide-[#1E293B]">
         {members.map((member) => {
           const memberUser = member.user || {};
           const displayName = member.userName || memberUser.name || 'Member';
@@ -76,57 +83,55 @@ export default function MemberList({
           const isSelf = (member.userId || memberUser.id) === currentUserId;
 
           return (
-            <div key={member.id} className="p-4 sm:p-5 flex items-center justify-between gap-4 hover:bg-white/[0.02] transition-colors">
+            <div
+              key={member.id}
+              className="px-5 py-4 flex items-center justify-between gap-4 hover:bg-[#F1F5F9]/40 dark:hover:bg-[#1E293B]/40 transition-colors"
+            >
               <div className="flex items-center gap-3.5 min-w-0">
-                <div className="w-10 h-10 rounded-[10px] bg-[#1A1D28] border border-white/[0.1] text-white flex items-center justify-center font-bold text-xs shrink-0">
+                <span className="w-9 h-9 rounded-md bg-[#F1F5F9] dark:bg-[#1E293B] border border-[#E2E8F0] dark:border-[#1E293B] text-[#0F172A] dark:text-[#F8FAFC] flex items-center justify-center font-medium text-[11px] shrink-0">
                   {getInitials(displayName)}
-                </div>
+                </span>
                 <div className="min-w-0">
-                  <div className="flex items-center gap-2">
-                    <p className="text-sm font-semibold text-white truncate">{displayName}</p>
+                  <p className="text-[14px] font-medium text-[#0F172A] dark:text-[#F8FAFC] truncate">
+                    {displayName}
                     {isSelf && (
-                      <span className="text-[10px] bg-white/[0.08] text-white/80 border border-white/[0.12] px-2 py-0.5 rounded-full font-mono">
-                        You
+                      <span className="text-[12px] font-normal text-[#64748B] dark:text-[#64748B] ml-1.5">
+                        (You)
                       </span>
                     )}
-                  </div>
-                  <p className="text-xs text-white/50 truncate font-mono">{displayEmail}</p>
-                  <p className="text-[11px] text-white/40 mt-0.5 font-mono">Joined {formatDate(member.joinedAt)}</p>
+                  </p>
+                  <p className="text-[12px] text-[#64748B] dark:text-[#64748B] truncate">
+                    {displayEmail} · Joined {formatDate(member.joinedAt)}
+                  </p>
                 </div>
               </div>
 
-              <div className="flex items-center gap-3">
-                {/* Role badge */}
-                <div className="flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono bg-white/[0.04] text-white/80 border border-white/[0.08]">
-                  {member.role === ROLES.OWNER && <Crown className="w-3.5 h-3.5 text-amber-400" />}
-                  {member.role === ROLES.ADMIN && <Shield className="w-3.5 h-3.5 text-[#5B5BF0]" />}
-                  {member.role === ROLES.EDITOR && <Edit3 className="w-3.5 h-3.5 text-[#2DD4BF]" />}
-                  {member.role === ROLES.VIEWER && <User className="w-3.5 h-3.5 text-white/40" />}
-                  <span>{ROLE_LABELS[member.role] || member.role}</span>
-                </div>
-
-                {/* Role change dropdown for Owner only (Hidden for non-owners) */}
-                {isOwner && !isTargetOwner && (
+              <div className="flex items-center gap-3 shrink-0">
+                {isOwner && !isTargetOwner ? (
                   <select
                     value={member.role}
                     onChange={(e) => handleRoleChange(member.id, e.target.value)}
-                    className="text-xs border border-white/[0.1] rounded-[10px] px-2.5 py-1.5 bg-[#1A1D28] text-white focus:outline-none focus:border-[#5B5BF0] cursor-pointer font-medium"
+                    className="text-[12.5px] border border-[#E2E8F0] dark:border-[#1E293B] rounded-md px-2.5 py-1.5 bg-[#F8FAFC] dark:bg-[#0B1120] text-[#0F172A] dark:text-[#F8FAFC] focus:outline-none focus:border-[#0F172A] dark:focus:border-[#F8FAFC] cursor-pointer"
                   >
                     <option value={ROLES.VIEWER}>{ROLE_LABELS[ROLES.VIEWER] || 'Viewer'}</option>
                     <option value={ROLES.EDITOR}>{ROLE_LABELS[ROLES.EDITOR] || 'Editor'}</option>
                     <option value={ROLES.ADMIN}>{ROLE_LABELS[ROLES.ADMIN] || 'Admin'}</option>
                   </select>
+                ) : (
+                  <span className="text-[12.5px] font-medium text-[#475569] dark:text-[#94A3B8]">
+                    {ROLE_LABELS[member.role] || member.role}
+                  </span>
                 )}
 
-                {/* Remove button for Owner/Admin only (Hidden for non-owners) */}
                 {isOwnerOrAdmin && !isTargetOwner && !isSelf && (
                   <button
                     onClick={() => {
                       setSelectedMember(member);
                       setConfirmOpen(true);
                     }}
-                    title="Remove from circle"
-                    className="p-2 text-white/40 hover:text-rose-400 hover:bg-rose-500/10 rounded-[8px] transition-colors cursor-pointer"
+                    title="Remove from group"
+                    aria-label={`Remove ${displayName}`}
+                    className="p-1.5 text-[#64748B] hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 rounded-md transition-colors cursor-pointer"
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>
@@ -137,21 +142,20 @@ export default function MemberList({
         })}
       </div>
 
-      {/* Confirm Dialog */}
       <ConfirmDialog
         isOpen={confirmOpen}
-        title="Remove Member"
-        message={`Are you sure you want to remove ${selectedMember?.userName || 'this member'} from the circle?`}
-        confirmText="Remove Member"
+        title="Remove member"
+        message={`Are you sure you want to remove ${selectedMember?.userName || 'this member'} from the group?`}
+        confirmText="Remove"
         onConfirm={handleRemoveMember}
-        onCancel={() => {
+        onClose={() => {
           setConfirmOpen(false);
           setSelectedMember(null);
         }}
+        danger
         loading={loading}
       />
 
-      {/* Add Member Modal */}
       <AddMemberModal
         isOpen={addMemberOpen}
         onClose={() => setAddMemberOpen(false)}

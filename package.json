@@ -1,0 +1,19 @@
+{
+  "name": "snaply",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "workspaces": [
+    "frontend"
+  ],
+  "scripts": {
+    "dev": "npm run build --workspace=frontend && node server.js",
+    "build": "npm run build --workspace=frontend",
+    "start": "node server.js",
+    "lint": "npm run lint --workspace=frontend"
+  },
+  "dependencies": {
+    "express": "^5.3.0",
+    "multer": "^2.5.0"
+  }
+}

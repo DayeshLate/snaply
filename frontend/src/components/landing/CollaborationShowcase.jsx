@@ -1,142 +1,389 @@
-import React from 'react';
+import React, { useState, useRef } from 'react';
 import {
-  Users,
-  FolderLock,
-  Image as ImageIcon,
-  MessageSquare,
-  ShieldCheck,
-  CheckCircle2,
-  Lock,
-  Sparkles,
-} from 'lucide-react';
-import { SOCIAL_AVATARS } from './landingData';
+  motion,
+  AnimatePresence,
+  useScroll,
+  useTransform,
+  useMotionValueEvent,
+} from 'motion/react';
+import { Copy, Check, Users, Image as ImageIcon } from 'lucide-react';
+import { ALBUM_PRESETS } from './landingData';
 
-export default function CollaborationShowcase() {
-  const roles = [
-    {
-      role: 'Group Organizer',
-      desc: 'Creates the group, approves or declines join requests, and organizes albums.',
-      badge: 'Full Control',
-      color: 'text-[#5B5BF0] border-[#5B5BF0]/30 bg-[#5B5BF0]/10',
-      benefit: 'You have the final say on who joins',
-    },
-    {
-      role: 'Contributing Member',
-      desc: 'Can upload photos, create new trip albums, and chat with everyone in the circle.',
-      badge: 'Can Add Photos',
-      color: 'text-[#2DD4BF] border-[#2DD4BF]/30 bg-[#2DD4BF]/10',
-      benefit: 'Everyone helps build the shared album',
-    },
-    {
-      role: 'Family & Guest Viewer',
-      desc: 'Can browse the entire album in full quality and download photos to their phone or computer.',
-      badge: 'View & Download',
-      color: 'text-white/60 border-white/10 bg-white/5',
-      benefit: 'Perfect for grandparents & casual guests',
-    },
-  ];
+// Clean radial camera-dial ticks for the right-edge rotating aperture ring
+const DIAL_TICKS = Array.from({ length: 48 }, (_, i) => i);
+
+function FullPageAlbumSlide({ album, index, scrollYProgress }) {
+  const count = ALBUM_PRESETS.length;
+  // Each new slide sweeps smoothly upward over the previous one with a crisp full-bleed wipe
+  const segStart = (index - 0.55) / count;
+  const segEnd = (index - 0.08) / count;
+  const isFirst = index === 0;
+
+  const clipPath = useTransform(
+    scrollYProgress,
+    isFirst ? [0, 1] : [Math.max(0, segStart), Math.min(1, segEnd)],
+    isFirst
+      ? ['inset(0% 0% 0% 0%)', 'inset(0% 0% 0% 0%)']
+      : ['inset(100% 0% 0% 0%)', 'inset(0% 0% 0% 0%)']
+  );
+
+  // Subtle parallax zoom inside the photo as the scroll progresses
+  const scale = useTransform(
+    scrollYProgress,
+    [Math.max(0, index / count - 0.2), Math.min(1, (index + 1) / count)],
+    [1.08, 1.0]
+  );
 
   return (
-    <section className="py-12 sm:py-16 bg-transparent">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
-        {/* Header */}
-        <div className="max-w-2xl">
-          <div className="flex items-center gap-2 mb-3">
-            <span className="text-xs font-mono uppercase tracking-[0.16em] text-[#5B5BF0] font-semibold">
-              Group Management
-            </span>
-            <span className="w-1.5 h-1.5 rounded-full bg-[#5B5BF0]" />
-            <span className="text-xs font-mono text-white/40">
-              Clear & Simple Roles
-            </span>
-          </div>
+    <motion.div
+      style={{
+        clipPath,
+        zIndex: index + 1,
+      }}
+      className="absolute inset-0 w-full h-full will-change-[clip-path]"
+    >
+      <motion.img
+        src={album.image}
+        alt={`${album.name} — ${album.location}`}
+        referrerPolicy="no-referrer"
+        style={{ scale }}
+        className="w-full h-full object-cover object-center will-change-transform"
+      />
 
-          <h2 className="text-[clamp(1.75rem,2.8vw,2.5rem)] font-bold tracking-[-0.02em] text-white leading-tight">
-            Easy group sharing with total peace of mind.
+      {/* Measured cinematic edge scrims for strong white typography contrast */}
+      <div className="absolute inset-0 bg-gradient-to-r from-[#060E1A]/58 via-[#060E1A]/15 to-[#060E1A]/62 pointer-events-none" />
+      <div className="absolute inset-0 bg-gradient-to-t from-[#060E1A]/75 via-transparent to-[#060E1A]/28 pointer-events-none" />
+    </motion.div>
+  );
+}
+
+export default function CollaborationShowcase() {
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [copiedId, setCopiedId] = useState(null);
+  const sectionRef = useRef(null);
+  const count = ALBUM_PRESETS.length;
+
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ['start start', 'end end'],
+  });
+
+  // Smoothly turn the camera exposure dial as the user scrolls through all 4 albums
+  const dialRotation = useTransform(scrollYProgress, [0, 1], [0, -180]);
+
+  useMotionValueEvent(scrollYProgress, 'change', (latest) => {
+    if (typeof window === 'undefined' || window.innerWidth < 1024) return;
+    let next = 0;
+    if (latest >= (3 - 0.32) / count) next = 3;
+    else if (latest >= (2 - 0.32) / count) next = 2;
+    else if (latest >= (1 - 0.32) / count) next = 1;
+    setActiveIndex((prev) => (prev === next ? prev : next));
+  });
+
+  const handleSelectAlbum = (index) => {
+    setActiveIndex(index);
+    if (
+      typeof window !== 'undefined' &&
+      window.innerWidth >= 1024 &&
+      sectionRef.current
+    ) {
+      const rect = sectionRef.current.getBoundingClientRect();
+      const sectionTop = window.scrollY + rect.top;
+      const scrollable = Math.max(
+        0,
+        sectionRef.current.offsetHeight - window.innerHeight
+      );
+      if (scrollable > 0) {
+        const targetY = sectionTop + ((index + 0.35) / count) * scrollable;
+        window.scrollTo({ top: targetY, behavior: 'smooth' });
+      }
+    }
+  };
+
+  const handleCopyCode = (targetAlbum) => {
+    navigator.clipboard?.writeText(targetAlbum.code).catch(() => {});
+    setCopiedId(targetAlbum.id);
+    window.setTimeout(() => setCopiedId(null), 1800);
+  };
+
+  const activeAlbum = ALBUM_PRESETS[activeIndex];
+
+  return (
+    <section
+      ref={sectionRef}
+      id="albums"
+      className="relative w-full bg-[#060E1A] text-white overflow-x-clip lg:h-[420vh]"
+    >
+      {/* Desktop: Full-page pinned Snapa #Choose inspired showcase with rotating dial */}
+      <div className="hidden lg:block sticky top-0 w-full h-screen overflow-hidden">
+        {/* Stacked full-bleed wipe slides */}
+        {ALBUM_PRESETS.map((album, index) => (
+          <FullPageAlbumSlide
+            key={album.id}
+            album={album}
+            index={index}
+            scrollYProgress={scrollYProgress}
+          />
+        ))}
+
+        {/* Monumental left-center anchored heading */}
+        <div className="absolute z-30 left-10 xl:left-14 top-1/2 -translate-y-1/2 pointer-events-none select-none">
+          <h2 className="text-[clamp(3.6rem,7.2vw,6.75rem)] font-medium tracking-[-0.045em] leading-[0.9] text-white">
+            Albums<span className="text-[#38BDF8]">_</span>
           </h2>
-
-          <p className="text-[15px] sm:text-[16px] leading-[1.6] text-white/60 mt-3 max-w-[62ch]">
-            Every group is a private space. You decide who can upload, organize photos into separate albums, and approve join requests with complete transparency.
-          </p>
         </div>
 
-        {/* Floating Workspace Card */}
-        <div className="rounded-2xl border border-white/[0.08] bg-[#12141C] p-6 sm:p-8 shadow-xl max-w-5xl mx-auto space-y-8">
-          {/* Header Row */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-6 border-b border-white/[0.06] gap-4">
-            <div className="space-y-1">
-              <div className="flex items-center gap-2">
-                <span className="text-xs font-mono uppercase tracking-[0.16em] text-[#2DD4BF]">
-                  Active Group
-                </span>
-                <span className="w-1.5 h-1.5 rounded-full bg-[#2DD4BF]" />
-              </div>
-              <h3 className="text-xl font-bold text-white tracking-[-0.02em]">
-                Summer Road Trip 2026
-              </h3>
-            </div>
+        {/* Iconic Right-Edge Rotating Camera Dial */}
+        <div className="absolute z-30 right-0 top-1/2 -translate-y-1/2 w-[260px] h-[520px] flex items-center justify-end pointer-events-none select-none">
+          <motion.svg
+            viewBox="0 0 400 400"
+            className="w-[460px] h-[460px] -mr-[235px] shrink-0 overflow-visible"
+            style={{ rotate: dialRotation }}
+          >
+            {/* Subtle outer dashed guide ring */}
+            <circle
+              cx="200"
+              cy="200"
+              r="142"
+              fill="none"
+              stroke="rgba(255,255,255,0.28)"
+              strokeWidth="1"
+              strokeDasharray="2 7"
+            />
+            {/* Inner subtle ring */}
+            <circle
+              cx="200"
+              cy="200"
+              r="116"
+              fill="none"
+              stroke="rgba(255,255,255,0.16)"
+              strokeWidth="1"
+            />
+            {/* Radial tick marks around the dial */}
+            {DIAL_TICKS.map((tick) => {
+              const angle = (tick / DIAL_TICKS.length) * 360;
+              const isMajor = tick % 4 === 0;
+              return (
+                <line
+                  key={tick}
+                  x1="200"
+                  y1={isMajor ? 22 : 34}
+                  x2="200"
+                  y2={56}
+                  stroke={
+                    isMajor
+                      ? 'rgba(255,255,255,0.62)'
+                      : 'rgba(255,255,255,0.28)'
+                  }
+                  strokeWidth={isMajor ? '1.25' : '1'}
+                  transform={`rotate(${angle} 200 200)`}
+                />
+              );
+            })}
+          </motion.svg>
 
-            <div className="flex items-center gap-3">
-              <div className="flex items-center -space-x-2">
-                {SOCIAL_AVATARS.slice(0, 4).map((a, i) => (
-                  <img
-                    key={i}
-                    src={a.src}
-                    alt={a.name}
-                    className="w-8 h-8 rounded-full border-2 border-[#12141C] object-cover"
-                    title={a.name}
-                  />
-                ))}
-              </div>
-              <span className="text-xs font-mono px-3 py-1 rounded-full bg-white/[0.04] border border-white/[0.08] text-white/70">
-                8 friends contributing
-              </span>
-            </div>
+          {/* Horizontal active index marker line intersecting the dial */}
+          <div className="absolute right-[78px] top-1/2 -translate-y-1/2 flex items-center gap-2.5">
+            <span className="font-mono text-[13px] font-semibold text-white tabular-nums">
+              {activeAlbum.num}
+            </span>
+            <span className="text-[9px] text-white/80">▸</span>
+            <span className="w-10 h-[2px] bg-[#38BDF8] rounded-full" />
+            <span className="w-1.5 h-1.5 rounded-full bg-white/50" />
+            <span className="text-[9px] text-white/80">◂</span>
+            <span className="w-7 h-[2px] bg-[#38BDF8]/80 rounded-full" />
           </div>
 
-          {/* Three Role Pillars */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-            {roles.map((r, i) => (
-              <div
-                key={i}
-                className="p-5 rounded-xl border border-white/[0.08] bg-[#090A0F] space-y-3 flex flex-col justify-between hover:border-white/[0.16] transition-colors"
+          {/* Vertical rotated album title riding cleanly along the right edge */}
+          <div className="absolute right-7 xl:right-9 top-1/2 -translate-y-1/2 h-[220px] flex items-center justify-center overflow-hidden">
+            <AnimatePresence mode="wait">
+              <motion.span
+                key={activeAlbum.id}
+                initial={{ opacity: 0, y: 18 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -18 }}
+                transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+                className="text-[19px] font-medium tracking-[0.02em] text-white whitespace-nowrap"
+                style={{ writingMode: 'vertical-rl' }}
               >
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between">
-                    <span className="text-sm font-semibold text-white tracking-[-0.01em]">
-                      {r.role}
-                    </span>
-                    <span className={`text-[10px] font-mono px-2 py-0.5 rounded-[4px] border ${r.color}`}>
-                      {r.badge}
-                    </span>
-                  </div>
-                  <p className="text-xs text-white/50 leading-relaxed font-sans">
-                    {r.desc}
-                  </p>
-                </div>
+                {activeAlbum.name}
+              </motion.span>
+            </AnimatePresence>
+          </div>
+        </div>
 
-                <div className="pt-2 border-t border-white/[0.06] flex items-center gap-1.5 text-[11px] font-mono text-[#2DD4BF]">
-                  <CheckCircle2 className="w-3.5 h-3.5" />
-                  <span>{r.benefit}</span>
+        {/* Top-left editorial location & date stamp */}
+        <div className="absolute z-30 top-10 left-10 xl:left-14 pointer-events-none">
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={activeAlbum.id}
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.25 }}
+              className="font-mono text-[12px] uppercase tracking-[0.18em] text-white/85"
+            >
+              {activeAlbum.date} · {activeAlbum.location}
+            </motion.div>
+          </AnimatePresence>
+        </div>
+
+        {/* Bottom bar: active caption, invite code, and clickable 01–04 stepper */}
+        <div className="absolute z-30 inset-x-10 xl:inset-x-14 bottom-10 flex items-end justify-between gap-8">
+          <div className="max-w-md">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={activeAlbum.id}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -10 }}
+                transition={{ duration: 0.28 }}
+              >
+                <p className="text-[15px] leading-relaxed text-white/90">
+                  {activeAlbum.caption}
+                </p>
+                <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1 text-[13px] text-white/75">
+                  <span className="inline-flex items-center gap-1.5">
+                    <ImageIcon className="w-3.5 h-3.5" />
+                    {activeAlbum.photosCount}
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <Users className="w-3.5 h-3.5" />
+                    {activeAlbum.membersCount}
+                  </span>
                 </div>
-              </div>
-            ))}
+              </motion.div>
+            </AnimatePresence>
           </div>
 
-          {/* Group Safety Reassurance Bar */}
-          <div className="p-4 rounded-xl bg-white/[0.02] border border-white/[0.06] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs font-mono">
-            <div className="flex items-center gap-2 text-white/70">
-              <Lock className="w-4 h-4 text-[#5B5BF0]" />
-              <span>Private Group Code:</span>
-              <span className="text-white font-semibold">ALP-94K2-10</span>
-            </div>
-
-            <div className="flex items-center gap-4 text-white/50">
-              <span>Zero Public Links</span>
-              <span>•</span>
-              <span className="text-[#2DD4BF]">Organizer Approves Every Member</span>
-            </div>
+          {/* Clickable album step selector */}
+          <div
+            className="flex items-center gap-2"
+            role="tablist"
+            aria-label="Featured sample albums"
+          >
+            {ALBUM_PRESETS.map((preset, index) => {
+              const isActive = index === activeIndex;
+              return (
+                <button
+                  key={preset.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  onClick={() => handleSelectAlbum(index)}
+                  className={`px-3.5 py-2 rounded-full text-[12px] font-medium transition-all duration-200 whitespace-nowrap ${
+                    isActive
+                      ? 'bg-white text-[#0F172A]'
+                      : 'bg-white/12 text-white/80 hover:bg-white/22 hover:text-white backdrop-blur-sm'
+                  }`}
+                >
+                  <span className="font-mono mr-1.5 opacity-75">
+                    {preset.num}
+                  </span>
+                  {preset.name}
+                </button>
+              );
+            })}
           </div>
+
+          {/* Copy invite code pill */}
+          <button
+            type="button"
+            onClick={() => handleCopyCode(activeAlbum)}
+            className="inline-flex items-center gap-3 bg-white/95 hover:bg-white text-[#0F172A] rounded-full px-5 py-2.5 text-[13px] font-medium shadow-lg transition-colors whitespace-nowrap"
+          >
+            <span className="font-mono font-semibold tracking-[0.06em]">
+              {activeAlbum.code}
+            </span>
+            {copiedId === activeAlbum.id ? (
+              <Check className="w-4 h-4 text-[#1D72C8]" />
+            ) : (
+              <Copy className="w-4 h-4 text-[#64748B]" />
+            )}
+          </button>
+        </div>
+      </div>
+
+      {/* Mobile & Tablet: Full-bleed swipe/tap transition stage */}
+      <div className="lg:hidden relative w-full min-h-[84svh] flex flex-col justify-between overflow-hidden">
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={activeAlbum.id}
+            initial={{ opacity: 0.4, clipPath: 'inset(100% 0% 0% 0%)' }}
+            animate={{ opacity: 1, clipPath: 'inset(0% 0% 0% 0%)' }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+            className="absolute inset-0"
+          >
+            <img
+              src={activeAlbum.image}
+              alt={`${activeAlbum.name} — ${activeAlbum.location}`}
+              referrerPolicy="no-referrer"
+              className="w-full h-full object-cover object-center"
+            />
+            <div className="absolute inset-0 bg-gradient-to-b from-[#060E1A]/55 via-[#060E1A]/20 to-[#060E1A]/85 pointer-events-none" />
+          </motion.div>
+        </AnimatePresence>
+
+        <div className="relative z-10 px-6 pt-12 flex items-center justify-between">
+          <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-white/90">
+            {activeAlbum.date} · {activeAlbum.location}
+          </span>
+          <span className="font-mono text-[13px] font-semibold text-white">
+            {activeAlbum.num} / 0{count}
+          </span>
+        </div>
+
+        <div className="relative z-10 px-6">
+          <h2 className="text-[clamp(2.8rem,12vw,4.2rem)] font-medium tracking-[-0.045em] leading-[0.9] text-white">
+            Albums<span className="text-[#38BDF8]">_</span>
+          </h2>
+        </div>
+
+        <div className="relative z-10 px-6 pb-10 flex flex-col gap-5">
+          <div>
+            <h3 className="text-[24px] font-semibold tracking-[-0.02em] text-white">
+              {activeAlbum.name}
+            </h3>
+            <p className="mt-1.5 text-[14px] text-white/85 leading-relaxed">
+              {activeAlbum.caption}
+            </p>
+          </div>
+
+          <div className="flex flex-wrap gap-2">
+            {ALBUM_PRESETS.map((preset, index) => {
+              const isActive = index === activeIndex;
+              return (
+                <button
+                  key={preset.id}
+                  type="button"
+                  onClick={() => handleSelectAlbum(index)}
+                  className={`px-3.5 py-1.5 rounded-full text-[12px] font-medium transition-colors ${
+                    isActive
+                      ? 'bg-white text-[#0F172A]'
+                      : 'bg-white/15 text-white/85 backdrop-blur-sm'
+                  }`}
+                >
+                  {preset.num} {preset.name}
+                </button>
+              );
+            })}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => handleCopyCode(activeAlbum)}
+            className="inline-flex items-center gap-2.5 self-start bg-white/95 text-[#0F172A] rounded-full px-4 py-2 text-[12px] font-medium shadow-md"
+          >
+            <span className="font-mono font-semibold tracking-[0.06em]">
+              {activeAlbum.code}
+            </span>
+            {copiedId === activeAlbum.id ? (
+              <Check className="w-3.5 h-3.5 text-[#1D72C8]" />
+            ) : (
+              <Copy className="w-3.5 h-3.5 text-[#64748B]" />
+            )}
+          </button>
         </div>
       </div>
     </section>

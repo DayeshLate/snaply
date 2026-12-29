@@ -1,18 +1,11 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import {
-  FolderLock,
-  Plus,
-  Search,
-  RefreshCw,
-  FolderPlus,
-} from 'lucide-react';
+import { Plus, Search, RefreshCw, FolderPlus } from 'lucide-react';
 import { folderService } from '../services/folderService';
 import { groupService } from '../services/groupService';
 import { useToast } from '../context/ToastContext';
 import { useAuth } from '../context/AuthContext';
 import { ROLES } from '../constants/theme';
-
 import AlbumCard from '../components/albums/AlbumCard';
 import Button from '../components/common/Button';
 import Input from '../components/common/Input';
@@ -31,13 +24,11 @@ export default function AlbumsPage() {
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
 
-  // Create album modal state
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [selectedGroupId, setSelectedGroupId] = useState('');
   const [newAlbumName, setNewAlbumName] = useState('');
   const [creating, setCreating] = useState(false);
 
-  // Delete dialog state
   const [albumToDelete, setAlbumToDelete] = useState(null);
   const [deleting, setDeleting] = useState(false);
 
@@ -60,11 +51,13 @@ export default function AlbumsPage() {
       });
 
       const enrichedAlbums = (fetchedAlbums || []).map((album) => {
-        const matchingGroup = groupFolderMap[album.id] || fetchedGroups.find((g) => g.id === album.groupId);
+        const matchingGroup =
+          groupFolderMap[album.id] || fetchedGroups.find((g) => g.id === album.groupId);
         return {
           ...album,
           groupId: album.groupId || matchingGroup?.id,
-          group: matchingGroup || (album.groupName ? { id: album.groupId, name: album.groupName } : null),
+          group:
+            matchingGroup || (album.groupName ? { id: album.groupId, name: album.groupName } : null),
         };
       });
 
@@ -108,7 +101,7 @@ export default function AlbumsPage() {
     setCreating(true);
     try {
       await folderService.addFolder(selectedGroupId, newAlbumName.trim());
-      success(`Album "${newAlbumName}" created successfully!`);
+      success(`Album "${newAlbumName}" created.`);
       setNewAlbumName('');
       setIsCreateOpen(false);
       fetchData();
@@ -124,11 +117,9 @@ export default function AlbumsPage() {
     setDeleting(true);
     try {
       const gId = albumToDelete.group?.id;
-      if (!gId) {
-        throw new Error('Group ID not found for this album');
-      }
+      if (!gId) throw new Error('Group ID not found for this album');
       await folderService.deleteFolderByOwner(gId, albumToDelete.id);
-      success('Album deleted successfully');
+      success('Album deleted.');
       setAlbumToDelete(null);
       fetchData();
     } catch (err) {
@@ -139,60 +130,41 @@ export default function AlbumsPage() {
   };
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-8 pb-12">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#E2E8F0] dark:border-[#1E293B] pb-6">
         <div>
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-sm">
-              <FolderLock className="w-5 h-5" />
-            </div>
-            <div>
-              <h1 className="text-3xl font-black tracking-tight text-slate-900 dark:text-white">
-                Photo Albums
-              </h1>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 font-medium">
-                Browse and organize shared memory folders across all your active groups
-              </p>
-            </div>
-          </div>
+          <p className="text-[12px] font-medium uppercase tracking-[0.08em] text-[#64748B] dark:text-[#64748B]">
+            Collections
+          </p>
+          <h1 className="font-display text-3xl sm:text-4xl font-medium tracking-[-0.025em] text-[#0F172A] dark:text-[#F8FAFC] mt-1">
+            Albums
+          </h1>
+          <p className="text-[14px] text-[#475569] dark:text-[#94A3B8] mt-1.5">
+            Shared folders organized across all of your groups.
+          </p>
         </div>
 
-        <div className="flex items-center gap-3">
-          <Button
-            variant="outline"
-            onClick={fetchData}
-            title="Refresh"
-            className="p-2.5 sm:px-3"
-          >
+        <div className="flex items-center gap-2 shrink-0">
+          <Button variant="outline" onClick={fetchData} title="Refresh">
             <RefreshCw className="w-4 h-4" />
           </Button>
-
           {groups.length > 0 && (
-            <Button
-              onClick={() => setIsCreateOpen(true)}
-              variant="primary"
-              className="flex items-center gap-2"
-            >
-              <Plus className="w-4 h-4" />
-              <span>Create Album</span>
+            <Button onClick={() => setIsCreateOpen(true)} variant="primary" icon={Plus}>
+              New album
             </Button>
           )}
         </div>
       </div>
 
-      {/* Search Bar */}
-      <div className="flex items-center gap-4">
-        <div className="relative flex-1 max-w-md">
-          <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
-          <input
-            type="text"
-            placeholder="Search albums by name or group..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-10 pr-4 py-2.5 bg-white/90 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 rounded-xl text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-blue-500 focus:ring-3 focus:ring-blue-500/20 font-medium shadow-xs"
-          />
-        </div>
+      {/* Search */}
+      <div className="max-w-sm">
+        <Input
+          placeholder="Search albums..."
+          icon={Search}
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+        />
       </div>
 
       {/* Content */}
@@ -208,18 +180,16 @@ export default function AlbumsPage() {
             searchQuery
               ? `No albums found matching "${searchQuery}".`
               : groups.length === 0
-              ? 'Join or create a group to start creating photo albums.'
-              : 'Create your first album in one of your groups to start saving memories.'
+                ? 'Join or create a group to start creating photo albums.'
+                : 'Create your first album inside any group to start organizing memories.'
           }
-          actionText={groups.length === 0 ? 'Go to Groups' : 'Create Album'}
+          actionText={groups.length === 0 ? 'Go to groups' : 'New album'}
           onAction={
-            groups.length === 0
-              ? () => navigate('/groups')
-              : () => setIsCreateOpen(true)
+            groups.length === 0 ? () => navigate('/groups') : () => setIsCreateOpen(true)
           }
         />
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
           {filteredAlbums.map((album) => {
             const targetGroupId = album.groupId || album.group?.id;
             const isGroupOwnerOrAdmin =
@@ -233,7 +203,7 @@ export default function AlbumsPage() {
                 album={album}
                 onClick={() => {
                   if (targetGroupId) {
-                    navigate(`/groups/${targetGroupId}?tab=photos&folderId=${album.id}`);
+                    navigate(`/groups/${targetGroupId}?tab=albums&folderId=${album.id}`);
                   }
                 }}
                 canDelete={isGroupOwnerOrAdmin && !!targetGroupId}
@@ -244,22 +214,21 @@ export default function AlbumsPage() {
         </div>
       )}
 
-      {/* Create Album Modal */}
       <Modal
         isOpen={isCreateOpen}
         onClose={() => setIsCreateOpen(false)}
-        title="Create New Album"
-        description="Select a group and enter a name for your shared album"
+        title="New album"
+        description="Choose a group and name your shared album."
       >
         <form onSubmit={handleCreateAlbum} className="space-y-4">
           <div>
-            <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">
-              Select Group
+            <label className="block text-[12px] font-medium uppercase tracking-[0.06em] text-[#64748B] dark:text-[#64748B] mb-1.5">
+              Group
             </label>
             <select
               value={selectedGroupId}
               onChange={(e) => setSelectedGroupId(e.target.value)}
-              className="w-full px-3.5 py-2.5 bg-slate-50/70 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white focus:outline-none focus:border-blue-500 font-medium"
+              className="w-full px-3.5 py-2.5 bg-[#F8FAFC] dark:bg-[#0B1120] border border-[#E2E8F0] dark:border-[#1E293B] rounded-md text-[14px] text-[#0F172A] dark:text-[#F8FAFC] focus:outline-none focus:border-[#0F172A] dark:focus:border-[#F8FAFC]"
               required
             >
               {groups.map((g) => (
@@ -272,14 +241,14 @@ export default function AlbumsPage() {
 
           <Input
             label="Album Name"
-            placeholder="e.g. Summer Vacation, Birthday Party..."
+            placeholder="e.g. Summer Coast, Alpine Hike..."
             value={newAlbumName}
             onChange={(e) => setNewAlbumName(e.target.value)}
             required
             autoFocus
           />
 
-          <div className="flex items-center justify-end gap-3 pt-3 border-t border-slate-100 dark:border-slate-800">
+          <div className="flex items-center justify-end gap-2.5 pt-4 border-t border-[#E2E8F0] dark:border-[#1E293B]">
             <Button
               variant="outline"
               type="button"
@@ -289,22 +258,21 @@ export default function AlbumsPage() {
               Cancel
             </Button>
             <Button type="submit" loading={creating} variant="primary">
-              Create Album
+              Create album
             </Button>
           </div>
         </form>
       </Modal>
 
-      {/* Delete Confirmation */}
       <ConfirmDialog
         isOpen={!!albumToDelete}
         onClose={() => setAlbumToDelete(null)}
         onConfirm={handleDeleteAlbum}
         loading={deleting}
-        title="Delete Album"
-        message={`Are you sure you want to delete "${albumToDelete?.name}"? All photos in this album will be permanently deleted.`}
-        confirmText="Delete Album"
-        isDanger={true}
+        title="Delete album"
+        message={`Are you sure you want to delete "${albumToDelete?.name}"? All photos inside will be removed.`}
+        confirmText="Delete album"
+        danger
       />
     </div>
   );

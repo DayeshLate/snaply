@@ -1,11 +1,11 @@
 import React from 'react';
 
 export default function Skeleton({ className = '', variant = 'rect' }) {
-  const base = 'animate-pulse bg-slate-200/80 dark:bg-slate-850/80 dark:bg-slate-800';
+  const base = 'animate-pulse bg-[#E2E8F0]/70 dark:bg-[#1E293B]';
   const variants = {
-    rect: 'rounded-xl',
+    rect: 'rounded-lg',
     circle: 'rounded-full',
-    text: 'rounded-lg h-4 w-full',
+    text: 'rounded h-4 w-full',
   };
 
   return <div className={`${base} ${variants[variant] || variants.rect} ${className}`} />;

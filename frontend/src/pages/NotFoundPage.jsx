@@ -1,42 +1,39 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Camera, Home, ArrowLeft, Sparkles } from 'lucide-react';
+import { ArrowLeft, Home } from 'lucide-react';
 import Button from '../components/common/Button';
+import SnaplyLogo from '../components/common/SnaplyLogo';
 
 export default function NotFoundPage() {
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-[#0B1728] flex flex-col justify-center items-center px-4 text-center relative overflow-hidden transition-colors selection:bg-blue-500 selection:text-white">
-      <div className="relative z-10 max-w-md w-full p-8 sm:p-10 rounded-3xl bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl border border-slate-200/80 dark:border-slate-800 shadow-2xl shadow-slate-200/50 dark:shadow-none animate-scale-in">
-        <div className="w-24 h-24 flex items-center justify-center mx-auto mb-6">
-          <img
-            src="/snaply-cloud-mark.png"
-            alt="Snaply"
-            className="w-full h-full object-contain drop-shadow-md"
-            loading="eager"
-          />
+    <div className="min-h-screen bg-[#F8FAFC] dark:bg-[#0B1120] text-[#0F172A] dark:text-[#F8FAFC] flex flex-col justify-center items-center px-6 text-center transition-colors">
+      <div className="max-w-md w-full space-y-6">
+        <div className="flex justify-center">
+          <SnaplyLogo size="md" showWordmark={false} />
+        </div>
+        <div className="space-y-2">
+          <p className="text-[12px] font-mono uppercase tracking-[0.08em] text-[#1D72C8] dark:text-[#38BDF8] font-semibold">
+            Error 404
+          </p>
+          <h1 className="text-4xl sm:text-5xl font-extrabold tracking-[-0.03em]">
+            Page not found
+          </h1>
+          <p className="text-[15px] text-[#475569] dark:text-[#94A3B8] leading-relaxed">
+            The page or album you are looking for doesn’t exist, has been moved, or requires group access.
+          </p>
         </div>
 
-        <h1 className="text-7xl font-black tracking-tight text-blue-600 dark:text-blue-400">
-          404
-        </h1>
-        <h2 className="text-2xl font-extrabold text-slate-900 dark:text-white mt-3">
-          Page Not Found
-        </h2>
-        <p className="text-sm text-slate-600 dark:text-slate-400 mt-2 leading-relaxed">
-          The memory or page you are looking for doesn't exist, has been archived, or you need invite access to view it.
-        </p>
-
-        <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3">
+        <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
           <Link to="/dashboard" className="w-full sm:w-auto">
-            <Button className="w-full flex items-center justify-center gap-2 shadow-lg shadow-blue-500/20">
+            <Button className="w-full flex items-center justify-center gap-2">
               <Home className="w-4 h-4" />
-              <span>Go to Dashboard</span>
+              <span>Go to overview</span>
             </Button>
           </Link>
           <Link to="/" className="w-full sm:w-auto">
             <Button variant="outline" className="w-full flex items-center justify-center gap-2">
               <ArrowLeft className="w-4 h-4" />
-              <span>Landing Page</span>
+              <span>Back home</span>
             </Button>
           </Link>
         </div>

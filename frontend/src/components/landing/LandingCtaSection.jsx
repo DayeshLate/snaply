@@ -1,62 +1,45 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Sparkles, Shield, KeyRound, Check } from 'lucide-react';
+import { motion } from 'motion/react';
+import { ArrowRight } from 'lucide-react';
+import SnaplyLogo from '../common/SnaplyLogo';
 
 export default function LandingCtaSection() {
   return (
-    <section className="py-12 sm:py-16 bg-transparent relative overflow-hidden">
-      {/* Background radial glow */}
-      <div
-        className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[600px] h-[350px] bg-[#5B5BF0]/10 rounded-full blur-[130px] pointer-events-none"
-        aria-hidden="true"
-      />
+    <section className="w-full bg-[#FBFCFD] text-[#0F172A] py-28 md:py-36 px-6 md:px-10 border-t border-[#E6EAF0]">
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.3 }}
+        transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+        className="max-w-[1100px] mx-auto text-center flex flex-col items-center"
+      >
+        <SnaplyLogo size="lg" showWordmark={false} forceLight={true} className="mb-8" />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
-        <div className="rounded-3xl border border-white/[0.08] bg-[#12141C] p-8 sm:p-14 text-center max-w-4xl mx-auto space-y-8 shadow-[0_8px_30px_rgb(0,0,0,0.5)]">
-          {/* Eyebrow badge */}
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/[0.04] border border-white/[0.08] text-xs font-mono text-white/70">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#2DD4BF] animate-pulse" />
-            <span>Ready in 30 seconds</span>
-          </div>
+        <h2 className="text-[clamp(2.5rem,6vw,5.2rem)] font-semibold tracking-[-0.045em] leading-[0.98] text-[#0F172A]">
+          Keep every moment <span className="text-[#1D72C8]">original.</span>
+        </h2>
 
-          {/* Heading */}
-          <h2 className="text-[clamp(2rem,3.5vw,3rem)] font-bold tracking-[-0.02em] text-white leading-tight max-w-2xl mx-auto">
-            Keep every shared memory in one private home.
-          </h2>
+        <p className="mt-6 text-[16px] md:text-[18px] leading-[1.6] text-[#475569] max-w-[48ch]">
+          Start a private group album in seconds and invite the people who were there. Full resolution from the very first upload.
+        </p>
 
-          <p className="text-[16px] leading-[1.6] text-white/60 max-w-[58ch] mx-auto font-sans">
-            Start a private group for your next trip, family gathering, or weekend getaway. Invite friends in seconds, upload in full original resolution, and protect your moments forever.
-          </p>
-
-          {/* Buttons */}
-          <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-4">
-            <Link
-              to="/dashboard"
-              className="w-full sm:w-auto h-12 px-7 rounded-[10px] bg-[#5B5BF0] hover:bg-[#4E4ED9] active:scale-[0.98] text-white text-[14px] font-medium transition-all duration-200 flex items-center justify-center gap-2.5 shadow-[0_4px_24px_rgba(91,91,240,0.35)] focus-visible:ring-2 focus-visible:ring-[#5B5BF0]"
-            >
-              <span>Create a Group Free</span>
-              <ArrowRight className="w-4 h-4" />
-            </Link>
-
-            <Link
-              to="/login"
-              className="w-full sm:w-auto h-12 px-6 rounded-[10px] border border-white/[0.12] hover:border-white/[0.24] bg-white/[0.03] hover:bg-white/[0.06] text-white/80 hover:text-white text-[14px] font-medium transition-all duration-200 flex items-center justify-center gap-2 focus-visible:ring-2 focus-visible:ring-[#5B5BF0]"
-            >
-              <KeyRound className="w-4 h-4 text-white/60" />
-              <span>Join With Code</span>
-            </Link>
-          </div>
-
-          {/* Reassurance pills */}
-          <div className="pt-4 border-t border-white/[0.06] flex flex-wrap items-center justify-center gap-6 text-xs font-mono text-white/40">
-            <span>✓ 100% Free to start</span>
-            <span>•</span>
-            <span>✓ Zero ads or tracking</span>
-            <span>•</span>
-            <span>✓ Full original quality preserved</span>
-          </div>
+        <div className="mt-10 flex flex-wrap items-center justify-center gap-5">
+          <Link
+            to="/login"
+            className="group inline-flex items-center gap-2.5 rounded-full bg-[#1D72C8] hover:bg-[#155FA8] text-white px-7 py-3.5 text-[15px] font-semibold transition-colors whitespace-nowrap"
+          >
+            Create a free group
+            <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5" />
+          </Link>
+          <Link
+            to="/login"
+            className="text-[15px] font-medium text-[#334155] hover:text-[#0F172A] underline underline-offset-4 decoration-[#CBD5E1] hover:decoration-[#0F172A] transition-colors whitespace-nowrap"
+          >
+            Sign in
+          </Link>
         </div>
-      </div>
+      </motion.div>
     </section>
   );
 }

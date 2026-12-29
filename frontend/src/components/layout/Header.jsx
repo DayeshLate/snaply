@@ -11,9 +11,12 @@ import {
   Users,
   Upload,
   MessageSquare,
+  Sun,
+  Moon,
 } from 'lucide-react';
 import { NavLink, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
+import { useTheme } from '../../context/ThemeContext';
 import { notificationService } from '../../services/notificationService';
 import { getInitials } from '../../utils/formatters';
 
@@ -28,6 +31,7 @@ export default function Header({
   isChatOpen = false,
 }) {
   const { user, logout } = useAuth();
+  const { theme, toggleTheme } = useTheme();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -60,63 +64,65 @@ export default function Header({
 
   const getPageTitle = () => {
     const p = location.pathname;
-    if (p.startsWith('/groups/')) return 'Circle Space';
-    if (p.includes('/groups')) return 'Your Circles';
-    if (p.includes('/albums')) return 'Album Vaults';
-    if (p.includes('/shared')) return 'Shared Media';
-    if (p.includes('/notifications')) return 'Activity Feed';
+    if (p.startsWith('/groups/')) return 'Group Library';
+    if (p.includes('/groups')) return 'Groups';
+    if (p.includes('/albums')) return 'Albums';
+    if (p.includes('/shared')) return 'Media Library';
+    if (p.includes('/notifications')) return 'Notifications';
     if (p.includes('/settings')) return 'Settings';
     if (p.includes('/profile')) return 'Profile';
-    return 'Dashboard';
+    return 'Overview';
   };
 
   return (
     <header
-      className={`h-16 px-4 sm:px-8 flex items-center justify-between sticky top-0 z-20 bg-[#0B0C12] transition-colors duration-200 ${
-        hasScrolled ? 'border-b border-white/[0.08]' : 'border-b border-transparent'
+      className={`h-16 px-5 sm:px-8 lg:px-10 flex items-center justify-between gap-4 sticky top-0 z-20 bg-white/95 dark:bg-[#0F172A]/95 backdrop-blur-sm border-b transition-colors duration-200 ${
+        hasScrolled
+          ? 'border-[#E2E8F0] dark:border-[#1E293B]'
+          : 'border-[#E2E8F0]/80 dark:border-[#1E293B]/80'
       }`}
     >
-      {/* Left side: Mobile menu & Page Title */}
-      <div className="flex items-center gap-3">
+      {/* Left: Mobile menu & Page title */}
+      <div className="flex items-center gap-3 min-w-0 shrink-0">
         <button
           onClick={onOpenMobile}
-          className="lg:hidden p-2 text-white/60 hover:text-white hover:bg-white/[0.04] rounded-[10px] cursor-pointer"
+          className="lg:hidden p-2 -ml-2 text-[#475569] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-[#F8FAFC] hover:bg-[#F1F5F9] dark:hover:bg-[#1E293B] rounded-lg cursor-pointer"
           aria-label="Open navigation menu"
         >
           <Menu className="w-5 h-5" />
         </button>
 
-        <h1 className="text-base sm:text-lg font-semibold tracking-[-0.02em] text-white">
+        <span className="text-[18px] sm:text-[20px] font-bold tracking-[-0.025em] text-[#0F172A] dark:text-[#F8FAFC] whitespace-nowrap">
           {getPageTitle()}
-        </h1>
+        </span>
       </div>
 
-      {/* Center: Global Search Input Pill (Triggers Command Palette) */}
-      <div className="hidden md:flex items-center max-w-sm w-full mx-6">
+      {/* Center: Command search trigger */}
+      <div className="hidden md:flex items-center max-w-sm w-full">
         <button
           onClick={onOpenCommandPalette}
-          className="w-full flex items-center justify-between px-3.5 py-1.5 bg-[#12141C] hover:bg-[#1A1D28] border border-white/[0.08] hover:border-white/[0.16] rounded-[10px] text-xs text-white/50 transition-colors cursor-pointer group"
+          className="w-full flex items-center justify-between px-3 py-1.5 bg-[#F8FAFC] dark:bg-[#1E293B] hover:bg-[#F1F5F9] dark:hover:bg-[#334155]/70 border border-[#E2E8F0] dark:border-[#334155] rounded-lg text-[13px] text-[#64748B] dark:text-[#94A3B8] transition-colors cursor-pointer"
         >
-          <div className="flex items-center gap-2">
-            <Search className="w-3.5 h-3.5 text-white/40 group-hover:text-white/80 transition-colors" />
-            <span className="truncate">Search vaults, members, actions...</span>
-          </div>
-          <kbd className="font-mono text-[10px] px-1.5 py-0.5 rounded-[6px] bg-white/[0.06] border border-white/[0.08] text-white/60">
+          <span className="flex items-center gap-2 truncate">
+            <Search className="w-3.5 h-3.5 shrink-0" />
+            <span className="truncate">Search photos, albums, groups...</span>
+          </span>
+          <kbd className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-white dark:bg-[#0F172A] border border-[#E2E8F0] dark:border-[#334155] text-[#64748B] dark:text-[#94A3B8] shrink-0">
             ⌘K
           </kbd>
         </button>
       </div>
 
-      {/* Right side: Quick Create, Notifications, Chat Drawer Toggle, Profile */}
-      <div className="flex items-center gap-2">
-        {/* Quick Create Dropdown */}
-        <div className="relative">
+      {/* Right: Actions */}
+      <div className="flex items-center gap-1.5 shrink-0">
+        {/* Create Dropdown */}
+        <div className="relative mr-1">
           <button
             onClick={() => setCreateDropdownOpen(!createDropdownOpen)}
-            className="flex items-center gap-1.5 px-3 py-1.5 bg-[#5B5BF0] hover:bg-[#4E4ED9] text-white font-medium text-xs rounded-[10px] transition-colors cursor-pointer"
+            className="flex items-center gap-1.5 px-3 py-1.5 bg-[#1D72C8] hover:bg-[#155BA3] dark:bg-[#0284C7] dark:hover:bg-[#0EA5E9] text-white font-semibold text-[13px] rounded-lg transition-colors cursor-pointer whitespace-nowrap shrink-0 shadow-[0_1px_2px_rgba(15,23,42,0.1)]"
             title="Create new"
           >
-            <Plus className="w-3.5 h-3.5" />
+            <Plus className="w-3.5 h-3.5" strokeWidth={2.2} />
             <span className="hidden sm:inline">Create</span>
           </button>
 
@@ -126,75 +132,88 @@ export default function Header({
                 className="fixed inset-0 z-40"
                 onClick={() => setCreateDropdownOpen(false)}
               />
-              <div className="absolute right-0 mt-2 w-48 bg-[#12141C] rounded-2xl border border-white/[0.08] shadow-2xl p-1.5 z-50 text-xs">
+              <div className="absolute right-0 mt-2 w-48 bg-white dark:bg-[#111827] rounded-xl border border-[#E2E8F0] dark:border-[#1E293B] shadow-lg p-1.5 z-50 text-[13px]">
                 <button
                   onClick={() => {
                     setCreateDropdownOpen(false);
                     onCreateAlbum && onCreateAlbum();
                   }}
-                  className="w-full flex items-center gap-2 px-3 py-2 rounded-[8px] text-white/80 hover:text-white hover:bg-white/[0.04] transition-colors cursor-pointer text-left"
+                  className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-[#0F172A] dark:text-[#F8FAFC] hover:bg-[#F1F5F9] dark:hover:bg-[#1E293B] transition-colors cursor-pointer text-left"
                 >
-                  <FolderLock className="w-3.5 h-3.5 text-white/60" />
-                  <span>New Album</span>
+                  <FolderLock className="w-4 h-4 text-[#64748B]" />
+                  <span>New album</span>
                 </button>
                 <button
                   onClick={() => {
                     setCreateDropdownOpen(false);
                     onCreateGroup && onCreateGroup();
                   }}
-                  className="w-full flex items-center gap-2 px-3 py-2 rounded-[8px] text-white/80 hover:text-white hover:bg-white/[0.04] transition-colors cursor-pointer text-left"
+                  className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-[#0F172A] dark:text-[#F8FAFC] hover:bg-[#F1F5F9] dark:hover:bg-[#1E293B] transition-colors cursor-pointer text-left"
                 >
-                  <Users className="w-3.5 h-3.5 text-white/60" />
-                  <span>New Circle</span>
+                  <Users className="w-4 h-4 text-[#64748B]" />
+                  <span>New group</span>
                 </button>
                 <button
                   onClick={() => {
                     setCreateDropdownOpen(false);
                     onUploadMedia && onUploadMedia();
                   }}
-                  className="w-full flex items-center gap-2 px-3 py-2 rounded-[8px] text-white/80 hover:text-white hover:bg-white/[0.04] transition-colors cursor-pointer text-left"
+                  className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-[#0F172A] dark:text-[#F8FAFC] hover:bg-[#F1F5F9] dark:hover:bg-[#1E293B] transition-colors cursor-pointer text-left"
                 >
-                  <Upload className="w-3.5 h-3.5 text-white/60" />
-                  <span>Upload Media</span>
+                  <Upload className="w-4 h-4 text-[#64748B]" />
+                  <span>Upload media</span>
                 </button>
               </div>
             </>
           )}
         </div>
 
+        {/* Theme Toggle */}
+        <button
+          onClick={toggleTheme}
+          aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+          title={theme === 'dark' ? 'Light mode' : 'Dark mode'}
+          className="p-2 text-[#475569] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-[#F8FAFC] hover:bg-[#F1F5F9] dark:hover:bg-[#1E293B] rounded-lg transition-colors cursor-pointer"
+        >
+          {theme === 'dark' ? (
+            <Sun className="w-4 h-4" strokeWidth={1.85} />
+          ) : (
+            <Moon className="w-4 h-4" strokeWidth={1.85} />
+          )}
+        </button>
+
         {/* Notifications */}
         <NavLink
           to="/notifications"
           aria-label="View notifications"
-          className="relative p-2 text-white/60 hover:text-white hover:bg-white/[0.04] rounded-[10px] transition-colors"
+          className="relative p-2 text-[#475569] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-[#F8FAFC] hover:bg-[#F1F5F9] dark:hover:bg-[#1E293B] rounded-lg transition-colors"
         >
-          <Bell className="w-4 h-4" />
+          <Bell className="w-4 h-4" strokeWidth={1.85} />
           {unreadCount > 0 && (
-            <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#5B5BF0]" />
+            <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-[#1D72C8] dark:bg-[#38BDF8]" />
           )}
         </NavLink>
 
-        {/* Circle Chat Sidebar Toggle */}
+        {/* Chat Toggle */}
         <button
           onClick={onToggleChat}
-          aria-label="Toggle live circle chat sidebar"
-          className={`p-2 rounded-[10px] transition-colors cursor-pointer relative ${
+          aria-label="Toggle group chat sidebar"
+          title={isChatOpen ? 'Close chat' : 'Open group chat'}
+          className={`p-2 rounded-lg transition-colors cursor-pointer ${
             isChatOpen
-              ? 'text-white bg-[#5B5BF0]/20 border border-[#5B5BF0]/30'
-              : 'text-white/60 hover:text-white hover:bg-white/[0.04]'
+              ? 'bg-[#EFF6FF] dark:bg-[#1E293B] text-[#1D72C8] dark:text-[#38BDF8]'
+              : 'text-[#475569] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-[#F8FAFC] hover:bg-[#F1F5F9] dark:hover:bg-[#1E293B]'
           }`}
-          title={isChatOpen ? 'Close chat sidebar' : 'Open circle chat'}
         >
-          <MessageSquare className="w-4 h-4" />
-          <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-[#2DD4BF]" />
+          <MessageSquare className="w-4 h-4" strokeWidth={1.85} />
         </button>
 
-        {/* Profile Avatar & Dropdown */}
+        {/* Profile Menu */}
         <div className="relative pl-1">
           <button
             onClick={() => setProfileDropdownOpen(!profileDropdownOpen)}
             aria-label="User account menu"
-            className="w-8 h-8 rounded-[10px] bg-[#1A1D28] border border-white/[0.1] text-white flex items-center justify-center font-bold text-xs cursor-pointer hover:border-white/[0.2] transition-colors"
+            className="w-8 h-8 rounded-lg bg-[#EFF6FF] dark:bg-[#1E293B] border border-[#BFDBFE] dark:border-[#334155] text-[#1D72C8] dark:text-[#38BDF8] flex items-center justify-center font-bold text-[11px] cursor-pointer hover:border-[#1D72C8]/50 transition-colors"
           >
             {user?.name ? getInitials(user.name) : 'EX'}
           </button>
@@ -205,32 +224,36 @@ export default function Header({
                 className="fixed inset-0 z-40"
                 onClick={() => setProfileDropdownOpen(false)}
               />
-              <div className="absolute right-0 mt-2 w-52 bg-[#12141C] rounded-2xl border border-white/[0.08] shadow-2xl p-1.5 z-50 text-xs">
-                <div className="p-2 border-b border-white/[0.06] mb-1">
-                  <p className="font-medium text-white truncate">{user?.name || 'Explorer'}</p>
-                  <p className="text-[10px] text-white/40 truncate font-mono">{user?.email}</p>
+              <div className="absolute right-0 mt-2 w-52 bg-white dark:bg-[#111827] rounded-xl border border-[#E2E8F0] dark:border-[#1E293B] shadow-lg p-1.5 z-50 text-[13px]">
+                <div className="px-3 py-2 border-b border-[#E2E8F0] dark:border-[#1E293B] mb-1">
+                  <p className="font-semibold text-[#0F172A] dark:text-[#F8FAFC] truncate">
+                    {user?.name || 'Member'}
+                  </p>
+                  <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8] truncate">
+                    {user?.email}
+                  </p>
                 </div>
                 <NavLink
                   to="/profile"
                   onClick={() => setProfileDropdownOpen(false)}
-                  className="flex items-center gap-2 px-3 py-2 rounded-[8px] text-white/80 hover:text-white hover:bg-white/[0.04]"
+                  className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-[#0F172A] dark:text-[#F8FAFC] hover:bg-[#F1F5F9] dark:hover:bg-[#1E293B]"
                 >
-                  <User className="w-3.5 h-3.5 text-white/60" />
-                  <span>Profile details</span>
+                  <User className="w-4 h-4 text-[#64748B]" />
+                  <span>Profile</span>
                 </NavLink>
                 <NavLink
                   to="/settings"
                   onClick={() => setProfileDropdownOpen(false)}
-                  className="flex items-center gap-2 px-3 py-2 rounded-[8px] text-white/80 hover:text-white hover:bg-white/[0.04]"
+                  className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-[#0F172A] dark:text-[#F8FAFC] hover:bg-[#F1F5F9] dark:hover:bg-[#1E293B]"
                 >
-                  <Settings className="w-3.5 h-3.5 text-white/60" />
-                  <span>Settings & Cloud</span>
+                  <Settings className="w-4 h-4 text-[#64748B]" />
+                  <span>Settings</span>
                 </NavLink>
                 <button
                   onClick={handleLogout}
-                  className="w-full flex items-center gap-2 px-3 py-2 rounded-[8px] text-rose-400 hover:text-rose-300 hover:bg-rose-500/10 cursor-pointer text-left mt-1 border-t border-white/[0.06]"
+                  className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-rose-700 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 cursor-pointer text-left mt-1 border-t border-[#E2E8F0] dark:border-[#1E293B]"
                 >
-                  <LogOut className="w-3.5 h-3.5" />
+                  <LogOut className="w-4 h-4" />
                   <span>Sign out</span>
                 </button>
               </div>

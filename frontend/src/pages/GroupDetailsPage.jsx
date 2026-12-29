@@ -341,67 +341,27 @@ export default function GroupDetailsPage() {
   const currentTab = (activeTab === 'settings' && !isOwner) ? 'albums' : activeTab;
 
   return (
-    <div className="space-y-8">
-      {/* Top Header Card */}
-      <div className="bg-[#12141C] rounded-2xl border border-white/[0.08] p-6 sm:p-8">
+    <div className="space-y-8 pb-12">
+      {/* Group Header */}
+      <div className="border-b border-[#E2E8F0] dark:border-[#1E293B] pb-6 space-y-5">
         <div className="flex flex-col md:flex-row md:items-start justify-between gap-6">
-          <div className="space-y-3">
-            <div className="flex items-center gap-3 flex-wrap">
-              <h1 className="text-2xl sm:text-3xl font-semibold text-white tracking-[-0.02em] leading-tight">
-                {group.name}
-              </h1>
-              <span
-                className={`px-2.5 py-0.5 rounded-[8px] text-[11px] font-medium tracking-wide ${
-                  isOwner
-                    ? 'bg-[#5B5BF0]/15 text-[#A5A6F6] border border-[#5B5BF0]/30'
-                    : 'bg-white/[0.06] text-white/70 border border-white/[0.08]'
-                }`}
-              >
-                {isOwner ? 'Circle Owner' : isGroupAdmin ? 'Admin' : 'Member'}
-              </span>
-            </div>
-
-            <p className="text-sm text-white/60 max-w-2xl leading-relaxed">
-              {group.description || 'Private collaborative memory vault.'}
+          <div className="space-y-2.5">
+            <p className="text-[12px] font-medium uppercase tracking-[0.08em] text-[#64748B] dark:text-[#64748B]">
+              {isOwner ? 'Owner' : isGroupAdmin ? 'Admin' : 'Member'} · {group.groupMembers?.length || 1} members · Created {formatDate(group.createdAt)}
             </p>
-
-            {/* Stacked Member Avatars & Metadata */}
-            <div className="flex items-center gap-4 pt-1 flex-wrap">
-              <div className="flex items-center -space-x-2 overflow-hidden">
-                {(group.groupMembers || []).slice(0, 5).map((m, idx) => {
-                  const initial = (m.user?.fullName?.[0] || m.user?.name?.[0] || m.userName?.[0] || m.user?.email?.[0] || 'U').toUpperCase();
-                  return (
-                    <div
-                      key={m.id || idx}
-                      title={m.user?.fullName || m.userName || m.user?.email || 'Member'}
-                      className="inline-flex h-7 w-7 items-center justify-center rounded-full ring-2 ring-[#12141C] bg-[#1E212E] text-white/80 text-[11px] font-medium select-none"
-                    >
-                      {initial}
-                    </div>
-                  );
-                })}
-                {(group.groupMembers?.length || 0) > 5 && (
-                  <span className="inline-flex h-7 w-7 items-center justify-center rounded-full ring-2 ring-[#12141C] bg-[#1A1D28] text-[10px] font-medium text-white/60 num-tabular">
-                    +{group.groupMembers.length - 5}
-                  </span>
-                )}
-              </div>
-
-              <span className="text-xs text-white/50 font-medium num-tabular">
-                {group.groupMembers?.length || 1} members
-              </span>
-              <span className="text-white/20">•</span>
-              <span className="text-xs text-white/40 font-medium">
-                Created {formatDate(group.createdAt)}
-              </span>
-            </div>
+            <h1 className="font-display text-3xl sm:text-4xl font-medium text-[#0F172A] dark:text-[#F8FAFC] tracking-[-0.025em] leading-tight">
+              {group.name}
+            </h1>
+            <p className="text-[14.5px] text-[#475569] dark:text-[#94A3B8] max-w-2xl leading-relaxed">
+              {group.description || 'Private shared photo archive.'}
+            </p>
           </div>
 
-          {/* Action Buttons */}
-          <div className="flex items-center gap-2.5 shrink-0 flex-wrap">
+          {/* Actions */}
+          <div className="flex items-center gap-2 shrink-0 flex-wrap">
             <button
               onClick={() => setInviteModalOpen(true)}
-              className="px-4 py-2 rounded-[10px] bg-[#5B5BF0] hover:bg-[#4E4ED9] text-white text-xs font-medium transition-colors flex items-center gap-2 cursor-pointer shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5B5BF0]"
+              className="px-4 py-2 rounded-md bg-[#0F172A] dark:bg-[#F8FAFC] hover:opacity-90 text-[#F8FAFC] dark:text-[#0F172A] text-[13px] font-medium transition-opacity flex items-center gap-2 cursor-pointer whitespace-nowrap"
             >
               <UserPlus className="w-3.5 h-3.5" />
               <span>Invite</span>
@@ -410,41 +370,40 @@ export default function GroupDetailsPage() {
             {isGroupAdmin && (
               <button
                 onClick={() => setAddMemberModalOpen(true)}
-                className="px-3.5 py-2 rounded-[10px] bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] text-white/80 hover:text-white text-xs font-medium transition-colors flex items-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5B5BF0]"
+                className="px-3.5 py-2 rounded-md bg-white dark:bg-[#111827] hover:bg-[#F1F5F9] dark:hover:bg-[#1E293B] border border-[#E2E8F0] dark:border-[#1E293B] text-[#0F172A] dark:text-[#F8FAFC] text-[13px] font-medium transition-colors cursor-pointer whitespace-nowrap"
               >
-                <span>Add Member</span>
+                Add member
               </button>
             )}
 
             {canUpload && (
               <button
                 onClick={() => handleOpenUpload(selectedFolderForUpload)}
-                className="px-3.5 py-2 rounded-[10px] bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] text-white/80 hover:text-white text-xs font-medium transition-colors flex items-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5B5BF0]"
+                className="px-3.5 py-2 rounded-md bg-white dark:bg-[#111827] hover:bg-[#F1F5F9] dark:hover:bg-[#1E293B] border border-[#E2E8F0] dark:border-[#1E293B] text-[#0F172A] dark:text-[#F8FAFC] text-[13px] font-medium transition-colors flex items-center gap-2 cursor-pointer whitespace-nowrap"
               >
                 <Upload className="w-3.5 h-3.5" />
-                <span>Upload Media</span>
+                <span>Upload</span>
               </button>
             )}
 
             {onToggleChat && (
               <button
                 onClick={() => onToggleChat(groupId)}
-                className={`px-3.5 py-2 rounded-[10px] border text-xs font-medium transition-colors flex items-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5B5BF0] ${
+                className={`px-3.5 py-2 rounded-md border text-[13px] font-medium transition-colors flex items-center gap-2 cursor-pointer whitespace-nowrap ${
                   isChatOpen
-                    ? 'bg-[#5B5BF0]/15 border-[#5B5BF0]/30 text-[#A5A6F6]'
-                    : 'bg-white/[0.04] hover:bg-white/[0.08] border-white/[0.08] text-white/80 hover:text-white'
+                    ? 'bg-[#F1F5F9] dark:bg-[#1E293B] border-[#0F172A]/25 dark:border-[#F8FAFC]/25 text-[#0F172A] dark:text-[#F8FAFC]'
+                    : 'bg-white dark:bg-[#111827] hover:bg-[#F1F5F9] dark:hover:bg-[#1E293B] border-[#E2E8F0] dark:border-[#1E293B] text-[#475569] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-[#F8FAFC]'
                 }`}
-                title={isChatOpen ? 'Close circle chat sidebar' : 'Open circle chat sidebar'}
               >
                 <MessageSquare className="w-3.5 h-3.5" />
-                <span>{isChatOpen ? 'Close Chat' : 'Circle Chat'}</span>
+                <span>{isChatOpen ? 'Close chat' : 'Chat'}</span>
               </button>
             )}
           </div>
         </div>
 
-        {/* Tab Navigation: Albums | Members | Settings (Owner only) */}
-        <div className="flex items-center gap-2 border-t border-white/[0.08] mt-6 pt-5 overflow-x-auto">
+        {/* Underline Tabs */}
+        <div className="flex items-center gap-6 pt-2 -mb-[25px] overflow-x-auto">
           {[
             { id: 'albums', label: 'Albums', icon: FolderLock, count: group.folderDTOs?.length },
             { id: 'members', label: 'Members', icon: Users, count: group.groupMembers?.length },
@@ -456,25 +415,19 @@ export default function GroupDetailsPage() {
               <button
                 key={tab.id}
                 onClick={() => {
-                  if (tab.id === 'albums') {
-                    setSelectedFolderForUpload(null);
-                  }
+                  if (tab.id === 'albums') setSelectedFolderForUpload(null);
                   setSearchParams({ tab: tab.id });
                 }}
-                className={`flex items-center gap-2 px-3.5 py-2 rounded-[10px] text-xs font-medium transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5B5BF0] ${
+                className={`flex items-center gap-2 pb-3 text-[13.5px] border-b-2 transition-colors cursor-pointer whitespace-nowrap ${
                   isActive
-                    ? 'bg-[#5B5BF0] text-white'
-                    : 'text-white/60 hover:text-white hover:bg-white/[0.04]'
+                    ? 'border-[#0F172A] dark:border-[#F8FAFC] text-[#0F172A] dark:text-[#F8FAFC] font-medium'
+                    : 'border-transparent text-[#64748B] dark:text-[#64748B] hover:text-[#0F172A] dark:hover:text-[#F8FAFC]'
                 }`}
               >
-                <Icon className="w-3.5 h-3.5" />
+                <Icon className="w-3.5 h-3.5" strokeWidth={1.75} />
                 <span>{tab.label}</span>
                 {typeof tab.count === 'number' && (
-                  <span
-                    className={`px-1.5 py-0.5 rounded-[6px] text-[10px] font-medium num-tabular ${
-                      isActive ? 'bg-white/20 text-white' : 'bg-white/[0.06] text-white/60'
-                    }`}
-                  >
+                  <span className="font-mono text-[11px] tabular-nums text-[#64748B] dark:text-[#64748B]">
                     {tab.count}
                   </span>
                 )}
@@ -484,11 +437,9 @@ export default function GroupDetailsPage() {
         </div>
       </div>
 
-      {/* Tab Contents */}
       {/* 1. ALBUMS TAB */}
       {(currentTab === 'albums' || currentTab === 'photos') && (
         <div className="space-y-6">
-          {/* If viewing a specific album or all photos */}
           {selectedFolder ? (
             <div className="space-y-5">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -498,45 +449,47 @@ export default function GroupDetailsPage() {
                       setSelectedFolderForUpload(null);
                       setSearchParams({ tab: 'albums' });
                     }}
-                    className="px-3 py-1.5 rounded-[8px] bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] text-white/80 hover:text-white text-xs font-medium transition-colors cursor-pointer"
+                    className="px-3 py-1.5 rounded-md bg-white dark:bg-[#111827] hover:bg-[#F1F5F9] dark:hover:bg-[#1E293B] border border-[#E2E8F0] dark:border-[#1E293B] text-[#475569] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-[#F8FAFC] text-[12.5px] font-medium transition-colors cursor-pointer"
                   >
-                    ← All Albums
+                    ← All albums
                   </button>
                   <div>
-                    <h3 className="text-base font-semibold text-white tracking-[-0.02em]">
+                    <h3 className="font-display text-xl font-medium text-[#0F172A] dark:text-[#F8FAFC]">
                       {selectedFolder.name}
                     </h3>
-                    <p className="text-xs text-white/50 num-tabular">
+                    <p className="text-[12px] text-[#64748B] dark:text-[#64748B] tabular-nums">
                       {filteredPhotos.length} item{filteredPhotos.length === 1 ? '' : 's'}
                     </p>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2.5">
-                  {canUpload && (
-                    <button
-                      onClick={() => handleOpenUpload(selectedFolder.id)}
-                      className="px-3.5 py-2 rounded-[10px] bg-[#5B5BF0] hover:bg-[#4E4ED9] text-white text-xs font-medium transition-colors flex items-center gap-2 cursor-pointer shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5B5BF0]"
-                    >
-                      <Upload className="w-3.5 h-3.5" />
-                      <span>Upload to Album</span>
-                    </button>
-                  )}
-                </div>
+                {canUpload && (
+                  <button
+                    onClick={() => handleOpenUpload(selectedFolder.id)}
+                    className="px-3.5 py-2 rounded-md bg-[#0F172A] dark:bg-[#F8FAFC] hover:opacity-90 text-[#F8FAFC] dark:text-[#0F172A] text-[13px] font-medium transition-opacity flex items-center gap-2 cursor-pointer self-start sm:self-auto"
+                  >
+                    <Upload className="w-3.5 h-3.5" />
+                    <span>Upload to album</span>
+                  </button>
+                )}
               </div>
 
               {filteredPhotos.length === 0 ? (
-                <div className="p-16 bg-[#12141C] border border-dashed border-white/[0.08] rounded-2xl text-center space-y-3">
-                  <ImageIcon className="w-10 h-10 text-white/20 mx-auto" />
-                  <p className="text-sm font-medium text-white/60">No photos in this album yet</p>
-                  <p className="text-xs text-white/40">Upload the first photo to begin sharing.</p>
+                <div className="p-16 bg-[#F1F5F9]/40 dark:bg-[#111827]/50 border border-dashed border-[#E2E8F0] dark:border-[#1E293B] rounded-lg text-center space-y-3">
+                  <ImageIcon className="w-8 h-8 text-[#64748B] mx-auto" strokeWidth={1.5} />
+                  <p className="text-[14px] font-medium text-[#0F172A] dark:text-[#F8FAFC]">
+                    No photos in this album yet
+                  </p>
+                  <p className="text-[13px] text-[#64748B] dark:text-[#64748B]">
+                    Upload the first photo or video to begin sharing.
+                  </p>
                   {canUpload && (
                     <button
                       onClick={() => handleOpenUpload(selectedFolder.id)}
-                      className="px-4 py-2 rounded-[10px] bg-[#5B5BF0] hover:bg-[#4E4ED9] text-white text-xs font-medium transition-colors inline-flex items-center gap-2 cursor-pointer"
+                      className="px-4 py-2 rounded-md bg-[#0F172A] dark:bg-[#F8FAFC] text-[#F8FAFC] dark:text-[#0F172A] text-[13px] font-medium inline-flex items-center gap-2 cursor-pointer hover:opacity-90 transition-opacity"
                     >
                       <Upload className="w-3.5 h-3.5" />
-                      <span>Upload Media</span>
+                      <span>Upload media</span>
                     </button>
                   )}
                 </div>
@@ -556,43 +509,47 @@ export default function GroupDetailsPage() {
             </div>
           ) : (
             <div className="space-y-6">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
-                  <h3 className="text-base font-semibold text-white tracking-[-0.02em]">Albums & Vaults</h3>
-                  <p className="text-xs text-white/50 mt-0.5">Organize circle memories into curated albums</p>
+                  <h3 className="font-display text-xl font-medium text-[#0F172A] dark:text-[#F8FAFC]">
+                    Albums
+                  </h3>
+                  <p className="text-[13px] text-[#64748B] dark:text-[#64748B] mt-0.5">
+                    Organize group photos into shared folders.
+                  </p>
                 </div>
-                <div className="flex items-center gap-2.5">
-                  {canUpload && (
+                {canUpload && (
+                  <div className="flex items-center gap-2">
                     <button
                       onClick={() => handleOpenUpload()}
-                      className="px-3.5 py-2 rounded-[10px] bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] text-white/80 hover:text-white text-xs font-medium transition-colors flex items-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5B5BF0]"
+                      className="px-3.5 py-2 rounded-md bg-white dark:bg-[#111827] hover:bg-[#F1F5F9] dark:hover:bg-[#1E293B] border border-[#E2E8F0] dark:border-[#1E293B] text-[#0F172A] dark:text-[#F8FAFC] text-[13px] font-medium transition-colors flex items-center gap-2 cursor-pointer"
                     >
                       <Upload className="w-3.5 h-3.5" />
                       <span>Upload</span>
                     </button>
-                  )}
-                  {canUpload && (
                     <button
                       onClick={() => setCreateAlbumModalOpen(true)}
-                      className="px-3.5 py-2 rounded-[10px] bg-[#5B5BF0] hover:bg-[#4E4ED9] text-white text-xs font-medium transition-colors flex items-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5B5BF0]"
+                      className="px-3.5 py-2 rounded-md bg-[#0F172A] dark:bg-[#F8FAFC] hover:opacity-90 text-[#F8FAFC] dark:text-[#0F172A] text-[13px] font-medium transition-opacity flex items-center gap-2 cursor-pointer"
                     >
                       <Plus className="w-3.5 h-3.5" />
-                      <span>New Album</span>
+                      <span>New album</span>
                     </button>
-                  )}
-                </div>
+                  </div>
+                )}
               </div>
 
               {allGroupFolders.length === 0 ? (
-                <div className="p-12 bg-[#12141C] border border-dashed border-white/[0.08] rounded-2xl text-center space-y-3">
-                  <p className="text-sm font-medium text-white/60">No custom albums in this circle yet.</p>
+                <div className="p-12 bg-[#F1F5F9]/40 dark:bg-[#111827]/50 border border-dashed border-[#E2E8F0] dark:border-[#1E293B] rounded-lg text-center space-y-3">
+                  <p className="text-[14px] font-medium text-[#0F172A] dark:text-[#F8FAFC]">
+                    No albums in this group yet
+                  </p>
                   {canUpload && (
                     <button
                       onClick={() => setCreateAlbumModalOpen(true)}
-                      className="px-4 py-2 rounded-[10px] bg-[#5B5BF0] hover:bg-[#4E4ED9] text-white text-xs font-medium transition-colors inline-flex items-center gap-2 cursor-pointer"
+                      className="px-4 py-2 rounded-md bg-[#0F172A] dark:bg-[#F8FAFC] text-[#F8FAFC] dark:text-[#0F172A] text-[13px] font-medium inline-flex items-center gap-2 cursor-pointer hover:opacity-90 transition-opacity"
                     >
                       <Plus className="w-3.5 h-3.5" />
-                      <span>Create First Album</span>
+                      <span>Create first album</span>
                     </button>
                   )}
                 </div>
@@ -615,19 +572,18 @@ export default function GroupDetailsPage() {
       {/* 2. MEMBERS TAB */}
       {currentTab === 'members' && (
         <div className="space-y-6">
-          {/* Pending Join Requests (Owner / Admin only) */}
           {isGroupAdmin && joinRequests.length > 0 && (
-            <div className="rounded-2xl border border-white/[0.08] bg-[#12141C] p-5 space-y-4">
-              <div className="flex items-center justify-between">
+            <div className="rounded-lg border border-[#E2E8F0] dark:border-[#1E293B] bg-white dark:bg-[#111827] p-5 space-y-4">
+              <div className="flex items-baseline justify-between">
                 <div>
-                  <h4 className="text-sm font-semibold text-white tracking-[-0.02em]">
-                    Pending Join Requests
+                  <h4 className="font-display text-lg font-medium text-[#0F172A] dark:text-[#F8FAFC]">
+                    Pending requests
                   </h4>
-                  <p className="text-xs text-white/50 mt-0.5">
-                    Review and approve users requesting to join this circle
+                  <p className="text-[12.5px] text-[#64748B] dark:text-[#64748B] mt-0.5">
+                    Review people asking to join this group.
                   </p>
                 </div>
-                <span className="px-2 py-0.5 rounded-[6px] text-xs font-mono bg-[#5B5BF0]/20 text-[#A5A6F6] border border-[#5B5BF0]/30 num-tabular">
+                <span className="font-mono text-[12px] tabular-nums text-[#64748B] dark:text-[#64748B]">
                   {joinRequests.length} pending
                 </span>
               </div>
@@ -657,25 +613,31 @@ export default function GroupDetailsPage() {
 
       {/* 3. SETTINGS TAB (Owner Only) */}
       {currentTab === 'settings' && isOwner && (
-        <div className="bg-[#12141C] p-6 sm:p-8 rounded-2xl border border-white/[0.08] space-y-6">
+        <div className="rounded-lg bg-white dark:bg-[#111827] border border-[#E2E8F0] dark:border-[#1E293B] p-6 sm:p-8 space-y-6">
           <div>
-            <h3 className="text-base font-semibold text-white tracking-[-0.02em]">Circle Settings</h3>
-            <p className="text-xs text-white/50 mt-0.5">Manage destructive actions and circle configuration</p>
+            <h3 className="font-display text-xl font-medium text-[#0F172A] dark:text-[#F8FAFC]">
+              Group settings
+            </h3>
+            <p className="text-[13px] text-[#64748B] dark:text-[#64748B] mt-0.5">
+              Permanent administrative actions for this group.
+            </p>
           </div>
 
-          <div className="p-5 rounded-xl bg-rose-500/[0.04] border border-rose-500/20 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="p-5 rounded-lg bg-rose-50/70 dark:bg-rose-950/20 border border-rose-200 dark:border-rose-900/40 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <h4 className="text-sm font-medium text-rose-400">Delete Circle</h4>
-              <p className="text-xs text-white/50 mt-1 max-w-xl leading-relaxed">
-                Permanently delete this circle, its albums, and associated cloud references. This action is irreversible.
+              <h4 className="text-[14px] font-medium text-rose-800 dark:text-rose-400">
+                Delete group
+              </h4>
+              <p className="text-[12.5px] text-rose-700/80 dark:text-rose-300/70 mt-1 max-w-xl leading-relaxed">
+                Permanently delete this group, its albums, and associated media references. This cannot be undone.
               </p>
             </div>
             <button
               onClick={() => setDeleteGroupOpen(true)}
-              className="px-3.5 py-2 rounded-[10px] bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-rose-300 text-xs font-medium transition-colors flex items-center gap-2 cursor-pointer shrink-0"
+              className="px-3.5 py-2 rounded-md bg-rose-600 hover:bg-rose-700 text-white text-[13px] font-medium transition-colors flex items-center gap-2 cursor-pointer shrink-0"
             >
               <Trash2 className="w-3.5 h-3.5" />
-              <span>Delete Circle</span>
+              <span>Delete group</span>
             </button>
           </div>
         </div>

@@ -15,7 +15,7 @@ export function ThemeProvider({ children }) {
     } catch {
       // ignore
     }
-    return 'dark'; // Default to sleek Technathon-inspired dark aesthetic
+    return 'light'; // Default to crisp editorial gallery canvas
   });
 
   const isDark = theme === 'dark';

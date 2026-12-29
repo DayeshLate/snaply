@@ -1,21 +1,21 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence } from 'motion/react';
 import {
   Search,
   FolderLock,
   Users,
   Image as ImageIcon,
-  MessageSquare,
-  Settings,
   Plus,
   Moon,
   Sun,
   HardDrive,
   Upload,
   ArrowRight,
+  Loader2,
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useTheme } from '../../context/ThemeContext';
+import { mediaService } from '../../services/mediaService';
 
 export default function CommandPalette({
   isOpen,
@@ -28,6 +28,8 @@ export default function CommandPalette({
 }) {
   const [query, setQuery] = useState('');
   const [selectedIndex, setSelectedIndex] = useState(0);
+  const [photoResults, setPhotoResults] = useState([]);
+  const [searchingPhotos, setSearchingPhotos] = useState(false);
   const inputRef = useRef(null);
   const navigate = useNavigate();
   const { isDark, toggleTheme } = useTheme();
@@ -36,9 +38,49 @@ export default function CommandPalette({
     if (isOpen) {
       setQuery('');
       setSelectedIndex(0);
+      setPhotoResults([]);
+      setSearchingPhotos(false);
       setTimeout(() => inputRef.current?.focus(), 50);
     }
   }, [isOpen]);
+
+  // Query backend /api/media/search for matching photos as user types
+  useEffect(() => {
+    if (!isOpen) return;
+    const trimmed = query.trim();
+    if (!trimmed) {
+      setPhotoResults([]);
+      setSearchingPhotos(false);
+      return;
+    }
+
+    let cancelled = false;
+    setSearchingPhotos(true);
+    const timer = setTimeout(async () => {
+      try {
+        const res = await mediaService.searchSemantic({
+          query: trimmed,
+          limit: 6,
+        });
+        if (!cancelled) {
+          setPhotoResults(Array.isArray(res) ? res : []);
+        }
+      } catch {
+        if (!cancelled) {
+          setPhotoResults([]);
+        }
+      } finally {
+        if (!cancelled) {
+          setSearchingPhotos(false);
+        }
+      }
+    }, 250);
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [query, isOpen]);
 
   const defaultActions = [
     {
@@ -87,8 +129,8 @@ export default function CommandPalette({
     },
     {
       id: 'nav-dashboard',
-      title: 'Go to Dashboard',
-      subtitle: 'Overview, analytics & highlights',
+      title: 'Go to Overview',
+      subtitle: 'Groups, photo search & activity',
       icon: Search,
       category: 'Navigation',
       run: () => {
@@ -98,7 +140,7 @@ export default function CommandPalette({
     },
     {
       id: 'nav-albums',
-      title: 'Go to My Albums',
+      title: 'Go to Albums',
       subtitle: 'Browse all shared album folders',
       icon: FolderLock,
       category: 'Navigation',
@@ -120,8 +162,8 @@ export default function CommandPalette({
     },
     {
       id: 'nav-shared',
-      title: 'Go to Shared Media Vault',
-      subtitle: 'Explore all high-res photos and videos',
+      title: 'Go to Media Library',
+      subtitle: 'Search & explore all photos and videos',
       icon: ImageIcon,
       category: 'Navigation',
       run: () => {
@@ -171,9 +213,27 @@ export default function CommandPalette({
     })),
   ];
 
-  const allItems = [...defaultActions, ...dynamicItems];
+  const photoItems = photoResults.map((p) => {
+    const mediaId = p.mediaId ?? p.id;
+    const matchPct = p.similarity != null ? `${Math.round(p.similarity * 100)}% match · ` : '';
+    return {
+      id: `photo-${mediaId}`,
+      title: p.fileName || 'Matched photo',
+      subtitle: `${matchPct}${p.folderName || p.groupName || 'Media Library'}`,
+      icon: ImageIcon,
+      thumbUrl: mediaId != null ? mediaService.getStreamUrl(mediaId) : p.fileUrl,
+      category: 'Photo',
+      run: () => {
+        onClose();
+        navigate(
+          `/shared?q=${encodeURIComponent(query.trim())}&photoId=${encodeURIComponent(mediaId)}`
+        );
+      },
+    };
+  });
 
-  const filteredItems = allItems.filter((item) => {
+  const allNavItems = [...defaultActions, ...dynamicItems];
+  const filteredNavItems = allNavItems.filter((item) => {
     if (!query.trim()) return true;
     const q = query.toLowerCase();
     return (
@@ -183,17 +243,28 @@ export default function CommandPalette({
     );
   });
 
+  const combinedResults = query.trim()
+    ? [...photoItems, ...filteredNavItems.slice(0, 6)]
+    : filteredNavItems.slice(0, 8);
+
   const handleKeyDown = (e) => {
     if (e.key === 'ArrowDown') {
       e.preventDefault();
-      setSelectedIndex((prev) => (prev + 1) % Math.max(1, filteredItems.length));
+      setSelectedIndex((prev) => (prev + 1) % Math.max(1, combinedResults.length));
     } else if (e.key === 'ArrowUp') {
       e.preventDefault();
-      setSelectedIndex((prev) => (prev - 1 + filteredItems.length) % Math.max(1, filteredItems.length));
+      setSelectedIndex(
+        (prev) => (prev - 1 + combinedResults.length) % Math.max(1, combinedResults.length)
+      );
     } else if (e.key === 'Enter') {
       e.preventDefault();
-      const current = filteredItems[selectedIndex];
-      if (current) current.run();
+      const current = combinedResults[selectedIndex];
+      if (current) {
+        current.run();
+      } else if (query.trim()) {
+        onClose();
+        navigate(`/shared?q=${encodeURIComponent(query.trim())}`);
+      }
     } else if (e.key === 'Escape') {
       onClose();
     }
@@ -203,30 +274,25 @@ export default function CommandPalette({
 
   return (
     <AnimatePresence>
-      <div className="fixed inset-0 z-50 flex items-start justify-center pt-20 px-4">
-        {/* Backdrop */}
+      <div className="fixed inset-0 z-50 flex items-start justify-center pt-16 sm:pt-20 px-4">
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           onClick={onClose}
-          className="fixed inset-0 bg-slate-950/70 backdrop-blur-md"
+          className="fixed inset-0 bg-[#0F172A]/50 dark:bg-black/70 backdrop-blur-[2px]"
         />
 
-        {/* Modal Dialog */}
         <motion.div
-          initial={{ opacity: 0, scale: 0.95, y: -10 }}
+          initial={{ opacity: 0, scale: 0.97, y: -8 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.95, y: -10 }}
-          transition={{ duration: 0.2 }}
-          className="relative w-full max-w-xl bg-white/95 dark:bg-[#111827]/95 backdrop-blur-xl border border-slate-200/80 dark:border-slate-800 rounded-3xl shadow-2xl overflow-hidden z-10"
+          exit={{ opacity: 0, scale: 0.97, y: -8 }}
+          transition={{ duration: 0.18 }}
+          className="relative w-full max-w-xl bg-white dark:bg-[#111827] border border-[#E2E8F0] dark:border-[#1E293B] rounded-2xl shadow-2xl overflow-hidden z-10"
         >
-          {/* Solid Top Accent Line */}
-          <div className="h-1.5 w-full bg-blue-600" />
-
-          {/* Search Header */}
-          <div className="flex items-center px-5 border-b border-slate-100 dark:border-slate-800/80 bg-slate-50/50 dark:bg-slate-900/50">
-            <Search className="w-5 h-5 text-slate-400 shrink-0" />
+          {/* Search Input */}
+          <div className="flex items-center px-4 border-b border-[#E2E8F0] dark:border-[#1E293B] bg-[#F8FAFC] dark:bg-[#0B1120]">
+            <Search className="w-4.5 h-4.5 text-[#64748B] shrink-0" />
             <input
               ref={inputRef}
               type="text"
@@ -236,53 +302,65 @@ export default function CommandPalette({
                 setSelectedIndex(0);
               }}
               onKeyDown={handleKeyDown}
-              placeholder="Search actions, albums, groups, or pages..."
-              className="w-full px-3.5 py-4 bg-transparent text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none font-medium"
+              placeholder="Search photos, albums, groups, or actions..."
+              className="w-full px-3 py-3.5 bg-transparent text-[14px] text-[#0F172A] dark:text-[#F8FAFC] placeholder:text-[#94A3B8] focus:outline-none"
             />
-            <kbd className="text-[10px] font-bold bg-slate-200 dark:bg-slate-800 text-slate-500 dark:text-slate-400 px-2 py-1 rounded-lg border border-slate-300 dark:border-slate-700 shadow-2xs">
+            {searchingPhotos && (
+              <Loader2 className="w-4 h-4 text-[#1D72C8] animate-spin mr-2 shrink-0" />
+            )}
+            <kbd className="text-[10px] font-mono font-semibold bg-white dark:bg-[#1E293B] text-[#64748B] dark:text-[#94A3B8] px-1.5 py-0.5 rounded border border-[#E2E8F0] dark:border-[#334155]">
               ESC
             </kbd>
           </div>
 
-          {/* List of actions */}
-          <div className="max-h-84 overflow-y-auto p-2 space-y-1">
-            {filteredItems.length === 0 ? (
-              <div className="p-8 text-center text-xs text-slate-500 dark:text-slate-400">
-                No actions or archives found matching "{query}"
+          {/* Results */}
+          <div className="max-h-96 overflow-y-auto p-2 space-y-1">
+            {combinedResults.length === 0 ? (
+              <div className="p-8 text-center text-[13px] text-[#64748B] dark:text-[#94A3B8]">
+                {searchingPhotos
+                  ? `Searching photos for "${query}"...`
+                  : `No photos, albums, or actions found for "${query}"`}
               </div>
             ) : (
-              filteredItems.slice(0, 10).map((item, idx) => {
+              combinedResults.map((item, idx) => {
                 const Icon = item.icon;
                 const isSelected = idx === selectedIndex;
 
                 return (
-                  <div
+                  <button
                     key={item.id}
+                    type="button"
                     onClick={() => item.run()}
                     onMouseEnter={() => setSelectedIndex(idx)}
-                    className={`flex items-center justify-between p-3 rounded-2xl cursor-pointer transition-all ${
+                    className={`w-full flex items-center justify-between p-2.5 rounded-xl cursor-pointer transition-colors text-left ${
                       isSelected
-                        ? 'bg-blue-600 text-white shadow-sm'
-                        : 'text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/60'
+                        ? 'bg-[#EFF6FF] dark:bg-[#1E293B] text-[#0F172A] dark:text-[#F8FAFC]'
+                        : 'text-[#334155] dark:text-[#CBD5E1] hover:bg-[#F8FAFC] dark:hover:bg-[#1E293B]/60'
                     }`}
                   >
-                    <div className="flex items-center gap-3.5 min-w-0">
-                      <div
-                        className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
-                          isSelected
-                            ? 'bg-white/20 text-white'
-                            : 'bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-cyan-400'
-                        }`}
-                      >
-                        <Icon className="w-4 h-4" />
-                      </div>
-                      <div className="min-w-0">
-                        <p className="text-xs font-bold truncate">{item.title}</p>
-                        <p
-                          className={`text-[11px] truncate mt-0.5 font-medium ${
-                            isSelected ? 'text-blue-100' : 'text-slate-500 dark:text-slate-400'
+                    <div className="flex items-center gap-3 min-w-0">
+                      {item.thumbUrl ? (
+                        <img
+                          src={item.thumbUrl}
+                          alt={item.title}
+                          className="w-10 h-10 rounded-lg object-cover border border-[#E2E8F0] dark:border-[#334155] shrink-0"
+                        />
+                      ) : (
+                        <div
+                          className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 ${
+                            isSelected
+                              ? 'bg-[#1D72C8] text-white'
+                              : 'bg-[#F1F5F9] dark:bg-[#0F172A] text-[#1D72C8] dark:text-[#38BDF8]'
                           }`}
                         >
+                          <Icon className="w-4 h-4" />
+                        </div>
+                      )}
+                      <div className="min-w-0">
+                        <p className="text-[13.5px] font-semibold truncate text-[#0F172A] dark:text-[#F8FAFC]">
+                          {item.title}
+                        </p>
+                        <p className="text-[11.5px] truncate mt-0.5 text-[#64748B] dark:text-[#94A3B8]">
                           {item.subtitle}
                         </p>
                       </div>
@@ -290,29 +368,47 @@ export default function CommandPalette({
 
                     <div className="flex items-center gap-2 pl-2 shrink-0">
                       <span
-                        className={`text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full ${
-                          isSelected
-                            ? 'bg-white/20 text-white'
-                            : 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400'
+                        className={`text-[10.5px] font-semibold px-2 py-0.5 rounded ${
+                          item.category === 'Photo'
+                            ? 'bg-[#EFF6FF] dark:bg-[#0C4A6E]/50 text-[#1D72C8] dark:text-[#38BDF8]'
+                            : 'bg-[#F1F5F9] dark:bg-[#0F172A] text-[#64748B] dark:text-[#94A3B8]'
                         }`}
                       >
                         {item.category}
                       </span>
-                      {isSelected && <ArrowRight className="w-4 h-4 text-white" />}
+                      {isSelected && (
+                        <ArrowRight className="w-3.5 h-3.5 text-[#1D72C8] dark:text-[#38BDF8]" />
+                      )}
                     </div>
-                  </div>
+                  </button>
                 );
               })
             )}
+
+            {query.trim() && (
+              <button
+                type="button"
+                onClick={() => {
+                  onClose();
+                  navigate(`/shared?q=${encodeURIComponent(query.trim())}`);
+                }}
+                className="w-full mt-1 px-3 py-2.5 rounded-xl border border-[#BFDBFE] dark:border-[#1E293B] bg-[#F0F9FF] dark:bg-[#0F172A] hover:bg-[#E0F2FE] dark:hover:bg-[#1E293B] text-[12.5px] font-semibold text-[#1D72C8] dark:text-[#38BDF8] flex items-center justify-between cursor-pointer transition-colors"
+              >
+                <span>View all photo results for &ldquo;{query.trim()}&rdquo;</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+            )}
           </div>
 
-          {/* Footer Guide */}
-          <div className="px-5 py-3 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/70 dark:bg-slate-900/70 flex items-center justify-between text-xs font-semibold text-slate-400">
+          {/* Footer */}
+          <div className="px-4 py-2.5 border-t border-[#E2E8F0] dark:border-[#1E293B] bg-[#F8FAFC] dark:bg-[#0B1120] flex items-center justify-between text-[11.5px] text-[#64748B]">
             <div className="flex items-center gap-4">
               <span>↑↓ Navigate</span>
-              <span>↵ Select</span>
+              <span>↵ Open</span>
             </div>
-            <span className="text-blue-600 dark:text-cyan-400 font-bold">Snaply Commands</span>
+            <span className="font-semibold text-[#1D72C8] dark:text-[#38BDF8]">
+              Photo Search Enabled
+            </span>
           </div>
         </motion.div>
       </div>

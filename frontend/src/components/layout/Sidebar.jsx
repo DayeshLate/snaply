@@ -11,12 +11,12 @@ import {
   Plus,
   KeyRound,
   LogOut,
-  ChevronRight,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { groupService } from '../../services/groupService';
 import { notificationService } from '../../services/notificationService';
 import { getInitials } from '../../utils/formatters';
+import SnaplyLogo from '../common/SnaplyLogo';
 
 export default function Sidebar({
   onCloseMobile,
@@ -58,9 +58,9 @@ export default function Sidebar({
 
   const navItems = [
     { name: 'Overview', path: '/dashboard', icon: LayoutDashboard },
-    { name: 'Your Groups', path: '/groups', icon: Users },
-    { name: 'All Albums', path: '/albums', icon: FolderLock },
-    { name: 'Shared Media', path: '/shared', icon: ImageIcon },
+    { name: 'Groups', path: '/groups', icon: Users },
+    { name: 'Albums', path: '/albums', icon: FolderLock },
+    { name: 'Media Library', path: '/shared', icon: ImageIcon },
     {
       name: 'Notifications',
       path: '/notifications',
@@ -76,60 +76,51 @@ export default function Sidebar({
   };
 
   return (
-    <aside className="w-[264px] h-screen bg-[#12141C] border-r border-white/[0.08] flex flex-col justify-between select-none shrink-0 overflow-hidden">
-      {/* Top Brand & Workspace Indicator */}
-      <div className="p-5 border-b border-white/[0.08] flex items-center justify-between">
+    <aside className="w-[256px] h-screen bg-white dark:bg-[#0F172A] border-r border-[#E2E8F0] dark:border-[#1E293B] flex flex-col justify-between shrink-0 overflow-hidden transition-colors duration-200">
+      {/* Brand */}
+      <div className="h-16 px-5 border-b border-[#E2E8F0] dark:border-[#1E293B] flex items-center">
         <NavLink
           to="/dashboard"
           onClick={onCloseMobile}
-          className="flex items-center gap-2.5 group"
+          className="inline-flex items-center whitespace-nowrap shrink-0"
         >
-          <div className="w-8 h-8 rounded-[10px] bg-[#1A1D28] border border-white/[0.1] flex items-center justify-center text-white font-bold text-xs">
-            SN
-          </div>
-          <div>
-            <div className="flex items-center gap-1.5">
-              <span className="text-sm font-semibold tracking-[-0.02em] text-white">
-                Snaply
-              </span>
-              <span className="w-1.5 h-1.5 rounded-full bg-[#2DD4BF]" title="Connected" />
-            </div>
-            <span className="text-[10px] text-white/40 block font-mono">
-              Private Vault
-            </span>
-          </div>
+          <SnaplyLogo size="sm" />
         </NavLink>
       </div>
 
-      {/* Middle Section: Navigation & Group List (Independently Scrolling) */}
-      <div className="flex-1 overflow-y-auto p-4 space-y-6 no-scrollbar">
-        {/* Main Navigation */}
-        <nav className="space-y-1">
+      {/* Navigation & Groups */}
+      <div className="flex-1 overflow-y-auto px-3.5 py-5 space-y-6">
+        <nav className="space-y-0.5" aria-label="Primary navigation">
           {navItems.map((item) => {
             const Icon = item.icon;
-            const isActive = location.pathname === item.path;
+            const isActive =
+              location.pathname === item.path ||
+              (item.path !== '/dashboard' && location.pathname.startsWith(item.path));
 
             return (
               <NavLink
                 key={item.path}
                 to={item.path}
                 onClick={onCloseMobile}
-                className={`flex items-center justify-between px-3 py-2 rounded-[10px] text-xs font-medium transition-colors ${
+                className={`flex items-center justify-between px-3 py-2 rounded-lg text-[13.5px] transition-colors whitespace-nowrap ${
                   isActive
-                    ? 'bg-[#5B5BF0] text-white shadow-xs'
-                    : 'text-white/70 hover:text-white hover:bg-white/[0.04]'
+                    ? 'bg-[#EFF6FF] dark:bg-[#1E293B] text-[#1D72C8] dark:text-[#38BDF8] font-semibold'
+                    : 'text-[#475569] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-[#F8FAFC] hover:bg-[#F1F5F9] dark:hover:bg-[#1E293B]/60'
                 }`}
               >
-                <div className="flex items-center gap-2.5">
-                  <Icon className="w-4 h-4 shrink-0" />
-                  <span>{item.name}</span>
-                </div>
-                {item.badge != null && (
-                  <span
-                    className={`text-[10px] font-mono num-tabular px-1.5 py-0.5 rounded-full ${
-                      isActive ? 'bg-white/20 text-white' : 'bg-[#5B5BF0] text-white'
+                <span className="flex items-center gap-2.5">
+                  <Icon
+                    className={`w-4 h-4 shrink-0 ${
+                      isActive
+                        ? 'text-[#1D72C8] dark:text-[#38BDF8]'
+                        : 'text-[#64748B] dark:text-[#64748B]'
                     }`}
-                  >
+                    strokeWidth={1.85}
+                  />
+                  <span>{item.name}</span>
+                </span>
+                {item.badge != null && (
+                  <span className="text-[11px] font-mono tabular-nums text-[#1D72C8] dark:text-[#38BDF8] font-semibold">
                     {item.badge}
                   </span>
                 )}
@@ -138,20 +129,20 @@ export default function Sidebar({
           })}
         </nav>
 
-        {/* Quick Actions (Create Group & Join with Code) */}
-        <div className="pt-2 space-y-1.5 border-t border-white/[0.08]">
-          <span className="text-[10px] font-mono uppercase tracking-[0.16em] text-white/40 px-2 block mb-1">
-            Circle Actions
-          </span>
+        {/* Actions */}
+        <div className="pt-4 border-t border-[#E2E8F0] dark:border-[#1E293B] space-y-1">
+          <p className="px-3 pb-1 text-[11px] font-semibold uppercase tracking-[0.06em] text-[#64748B] dark:text-[#64748B]">
+            Actions
+          </p>
           <button
             onClick={() => {
               if (onCloseMobile) onCloseMobile();
               if (onCreateGroup) onCreateGroup();
             }}
-            className="w-full flex items-center gap-2.5 px-3 py-2 rounded-[10px] text-xs font-medium text-white/80 hover:text-white bg-white/[0.02] hover:bg-white/[0.06] border border-white/[0.08] transition-colors cursor-pointer text-left"
+            className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] text-[#475569] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-[#F8FAFC] hover:bg-[#F1F5F9] dark:hover:bg-[#1E293B] transition-colors cursor-pointer text-left"
           >
-            <Plus className="w-3.5 h-3.5 text-white/60" />
-            <span>Create circle</span>
+            <Plus className="w-4 h-4 text-[#64748B]" strokeWidth={1.85} />
+            <span>New group</span>
           </button>
 
           <button
@@ -159,72 +150,67 @@ export default function Sidebar({
               if (onCloseMobile) onCloseMobile();
               if (onJoinWithCode) onJoinWithCode();
             }}
-            className="w-full flex items-center gap-2.5 px-3 py-2 rounded-[10px] text-xs font-medium text-white/80 hover:text-white bg-white/[0.02] hover:bg-white/[0.06] border border-white/[0.08] transition-colors cursor-pointer text-left"
+            className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] text-[#475569] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-[#F8FAFC] hover:bg-[#F1F5F9] dark:hover:bg-[#1E293B] transition-colors cursor-pointer text-left"
           >
-            <KeyRound className="w-3.5 h-3.5 text-white/60" />
+            <KeyRound className="w-4 h-4 text-[#64748B]" strokeWidth={1.85} />
             <span>Join with code</span>
           </button>
         </div>
 
-        {/* Your Groups List with Unread Dots */}
-        <div className="pt-2 space-y-2 border-t border-white/[0.08]">
-          <div className="flex items-center justify-between px-2">
-            <span className="text-[10px] font-mono uppercase tracking-[0.16em] text-white/40">
-              Your Circles
+        {/* Groups List */}
+        <div className="pt-4 border-t border-[#E2E8F0] dark:border-[#1E293B] space-y-1.5">
+          <div className="flex items-center justify-between px-3">
+            <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#64748B]">
+              Your Groups
             </span>
-            <span className="text-[10px] font-mono text-white/30 num-tabular">
+            <span className="text-[11px] font-mono tabular-nums text-[#64748B]">
               {groups.length}
             </span>
           </div>
 
           <div className="space-y-0.5">
             {groups.length === 0 ? (
-              <p className="text-[11px] text-white/30 px-2 py-2">
-                No circles joined yet
+              <p className="text-[12px] text-[#64748B] px-3 py-2">
+                No groups yet
               </p>
             ) : (
-              groups.map((g, idx) => {
+              groups.map((g) => {
                 const isCurrent = location.pathname === `/groups/${g.id}`;
-                const hasUnread = idx === 0 || g.hasUnread; // realistic demo unread dot
 
                 return (
                   <NavLink
                     key={g.id}
                     to={`/groups/${g.id}`}
                     onClick={onCloseMobile}
-                    className={`flex items-center justify-between px-3 py-2 rounded-[10px] text-xs transition-colors group ${
+                    className={`flex items-center justify-between px-3 py-2 rounded-lg text-[13px] transition-colors group ${
                       isCurrent
-                        ? 'bg-white/[0.08] text-white font-medium'
-                        : 'text-white/60 hover:text-white hover:bg-white/[0.03]'
+                        ? 'bg-[#EFF6FF] dark:bg-[#1E293B] text-[#1D72C8] dark:text-[#38BDF8] font-semibold'
+                        : 'text-[#475569] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-[#F8FAFC] hover:bg-[#F1F5F9] dark:hover:bg-[#1E293B]/60'
                     }`}
                   >
-                    <div className="flex items-center gap-2.5 truncate">
-                      <div className="w-5 h-5 rounded-[6px] bg-[#1A1D28] border border-white/[0.1] text-white/80 flex items-center justify-center font-bold text-[9px] shrink-0">
+                    <span className="flex items-center gap-2.5 min-w-0">
+                      <span className="w-5 h-5 rounded bg-[#E0F2FE] dark:bg-[#1E293B] border border-[#BAE6FD] dark:border-[#334155] text-[#0369A1] dark:text-[#38BDF8] flex items-center justify-center font-bold text-[9px] shrink-0">
                         {getInitials(g.name)}
-                      </div>
+                      </span>
                       <span className="truncate">{g.name}</span>
-                    </div>
+                    </span>
 
-                    <div className="flex items-center gap-1.5 shrink-0">
-                      {onOpenChat && (
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.preventDefault();
-                            e.stopPropagation();
-                            if (onCloseMobile) onCloseMobile();
-                            onOpenChat(g.id);
-                          }}
-                          className="p-1 rounded-[6px] text-white/40 hover:text-white hover:bg-white/[0.08] transition-colors cursor-pointer opacity-70 group-hover:opacity-100"
-                          title={`Open ${g.name} chat`}
-                        >
-                          <MessageSquare className="w-3.5 h-3.5" />
-                        </button>
-                      )}
-                      {hasUnread && (
-                        <span className="w-1.5 h-1.5 rounded-full bg-[#5B5BF0] shrink-0" title="Unread activity" />
-                      )}
-                    </div>
+                    {onOpenChat && (
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          if (onCloseMobile) onCloseMobile();
+                          onOpenChat(g.id);
+                        }}
+                        className="p-1 rounded text-[#64748B] hover:text-[#1D72C8] dark:hover:text-[#38BDF8] hover:bg-[#E2E8F0]/60 dark:hover:bg-[#334155] transition-colors cursor-pointer opacity-0 group-hover:opacity-100 focus:opacity-100"
+                        title={`Open ${g.name} chat`}
+                        aria-label={`Open ${g.name} chat`}
+                      >
+                        <MessageSquare className="w-3.5 h-3.5" />
+                      </button>
+                    )}
                   </NavLink>
                 );
               })
@@ -233,28 +219,33 @@ export default function Sidebar({
         </div>
       </div>
 
-      {/* Bottom User Area */}
-      <div className="p-3 border-t border-white/[0.08] bg-[#0E1017] flex items-center justify-between">
-        <div className="flex items-center gap-2.5 min-w-0">
-          <div className="w-8 h-8 rounded-[10px] bg-[#1A1D28] border border-white/[0.1] text-white flex items-center justify-center font-bold text-xs shrink-0">
+      {/* User Footer */}
+      <div className="p-3.5 border-t border-[#E2E8F0] dark:border-[#1E293B] bg-[#F8FAFC] dark:bg-[#0B1120] flex items-center justify-between gap-2">
+        <NavLink
+          to="/profile"
+          onClick={onCloseMobile}
+          className="flex items-center gap-2.5 min-w-0 hover:opacity-80 transition-opacity"
+        >
+          <span className="w-8 h-8 rounded-lg bg-[#EFF6FF] dark:bg-[#1E293B] border border-[#BFDBFE] dark:border-[#334155] text-[#1D72C8] dark:text-[#38BDF8] flex items-center justify-center font-bold text-[11px] shrink-0">
             {user?.name ? getInitials(user.name) : 'EX'}
-          </div>
-          <div className="min-w-0 truncate">
-            <span className="text-xs font-medium text-white block truncate">
-              {user?.name || 'Explorer'}
+          </span>
+          <div className="min-w-0">
+            <span className="text-[13px] font-semibold text-[#0F172A] dark:text-[#F8FAFC] block truncate">
+              {user?.name || 'Member'}
             </span>
-            <span className="text-[10px] text-white/40 block truncate font-mono">
-              {user?.email || 'user@snaply.com'}
+            <span className="text-[11px] text-[#64748B] dark:text-[#94A3B8] block truncate">
+              {user?.email || 'member@snaply.app'}
             </span>
           </div>
-        </div>
+        </NavLink>
 
         <button
           onClick={handleLogout}
           title="Sign out"
-          className="p-1.5 text-white/40 hover:text-white rounded-[8px] hover:bg-white/[0.06] transition-colors cursor-pointer"
+          aria-label="Sign out"
+          className="p-1.5 text-[#64748B] hover:text-[#0F172A] dark:hover:text-[#F8FAFC] rounded-md hover:bg-[#E2E8F0] dark:hover:bg-[#1E293B] transition-colors cursor-pointer shrink-0"
         >
-          <LogOut className="w-4 h-4" />
+          <LogOut className="w-4 h-4" strokeWidth={1.85} />
         </button>
       </div>
     </aside>
